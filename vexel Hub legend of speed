@@ -1,0 +1,490 @@
+--[[
+	VEXEL HUB | Legend of Speed
+	Key: Vexel-X-Ahmed
+	Discord: https://discord.gg/3fyXHanzPg
+]]
+
+repeat task.wait() until game:IsLoaded()
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+local TeleportService = game:GetService("TeleportService")
+local VirtualUser = game:GetService("VirtualUser")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- ===================== KEY SYSTEM =====================
+local CORRECT_KEY = "Vexel-X-Ahmed"
+local GET_KEY_LINK = "https://discord.gg/3fyXHanzPg"
+
+local env = (typeof(getgenv) == "function" and getgenv()) or _G
+env.KEY_PASSED = false
+
+pcall(function()
+	local old = CoreGui:FindFirstChild("VEXEL KEY")
+	if old then old:Destroy() end
+	local pg = LocalPlayer:FindFirstChild("PlayerGui")
+	if pg then
+		local old2 = pg:FindFirstChild("VEXEL KEY")
+		if old2 then old2:Destroy() end
+	end
+end)
+
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "VEXEL KEY"
+Gui.ResetOnSpawn = false
+Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Gui.IgnoreGuiInset = true
+
+local parentOk = pcall(function() Gui.Parent = CoreGui end)
+if not parentOk or not Gui.Parent then
+	Gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(0, 380, 0, 240)
+Main.Position = UDim2.new(0.5, -190, 0.5, -120)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+Main.Parent = Gui
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
+
+local Glow = Instance.new("UIStroke")
+Glow.Thickness = 2
+Glow.Color = Color3.fromRGB(0, 170, 255)
+Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+Glow.Parent = Main
+
+local hue = 0
+local glowConn = RunService.RenderStepped:Connect(function()
+	if not Glow or not Glow.Parent then return end
+	hue = (hue + 0.002) % 1
+	Glow.Color = Color3.fromHSV(hue, 1, 1)
+end)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.BackgroundTransparency = 1
+Title.Text = "VEXEL HUB KEY SYSTEM"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Parent = Main
+
+local Box = Instance.new("TextBox")
+Box.Size = UDim2.new(0.85, 0, 0, 42)
+Box.Position = UDim2.new(0.075, 0, 0.35, 0)
+Box.PlaceholderText = "ENTER KEY"
+Box.Text = ""
+Box.Font = Enum.Font.Gotham
+Box.TextSize = 14
+Box.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Box.TextColor3 = Color3.fromRGB(255, 255, 255)
+Box.ClearTextOnFocus = false
+Box.Parent = Main
+Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 10)
+
+local Verify = Instance.new("TextButton")
+Verify.Size = UDim2.new(0.4, 0, 0, 38)
+Verify.Position = UDim2.new(0.075, 0, 0.65, 0)
+Verify.Text = "VERIFY"
+Verify.Font = Enum.Font.GothamBold
+Verify.TextSize = 14
+Verify.TextColor3 = Color3.fromRGB(255, 255, 255)
+Verify.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Verify.AutoButtonColor = false
+Verify.Parent = Main
+Instance.new("UICorner", Verify).CornerRadius = UDim.new(0, 10)
+
+local GetKey = Instance.new("TextButton")
+GetKey.Size = UDim2.new(0.4, 0, 0, 38)
+GetKey.Position = UDim2.new(0.525, 0, 0.65, 0)
+GetKey.Text = "GET KEY"
+GetKey.Font = Enum.Font.GothamBold
+GetKey.TextSize = 14
+GetKey.TextColor3 = Color3.fromRGB(255, 255, 255)
+GetKey.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+GetKey.AutoButtonColor = false
+GetKey.Parent = Main
+Instance.new("UICorner", GetKey).CornerRadius = UDim.new(0, 10)
+
+for _, btn in pairs({Verify, GetKey}) do
+	btn.MouseEnter:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(70, 70, 70)}):Play()
+	end)
+	btn.MouseLeave:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40, 40, 40)}):Play()
+	end)
+end
+
+local function Shake()
+	local base = Main.Position
+	for i = 1, 8 do
+		Main.Position = base + UDim2.new(0, (i % 2 == 0 and -6 or 6), 0, 0)
+		task.wait(0.02)
+	end
+	Main.Position = base
+end
+
+local function closeGui()
+	pcall(function() if glowConn then glowConn:Disconnect() end end)
+	pcall(function() Gui:Destroy() end)
+end
+
+Verify.MouseButton1Click:Connect(function()
+	local typed = string.gsub(Box.Text, "^%s*(.-)%s*$", "%1")
+	if typed == CORRECT_KEY then
+		env.KEY_PASSED = true
+		TweenService:Create(Main, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+		for _, v in pairs(Main:GetDescendants()) do
+			if v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox") then
+				pcall(function()
+					TweenService:Create(v, TweenInfo.new(0.5), {TextTransparency = 1, BackgroundTransparency = 1}):Play()
+				end)
+			elseif v:IsA("UIStroke") then
+				pcall(function()
+					TweenService:Create(v, TweenInfo.new(0.5), {Transparency = 1}):Play()
+				end)
+			end
+		end
+		task.wait(0.6)
+		closeGui()
+	else
+		Box.Text = ""
+		Box.PlaceholderText = "WRONG KEY!"
+		Shake()
+		task.delay(1.2, function()
+			if Box and Box.Parent then Box.PlaceholderText = "ENTER KEY" end
+		end)
+	end
+end)
+
+GetKey.MouseButton1Click:Connect(function()
+	local ok = pcall(function()
+		if setclipboard then setclipboard(GET_KEY_LINK) end
+	end)
+	GetKey.Text = ok and "COPIED!" or "FAILED"
+	task.delay(1.2, function()
+		if GetKey and GetKey.Parent then GetKey.Text = "GET KEY" end
+	end)
+end)
+
+repeat task.wait() until env.KEY_PASSED == true
+
+-- =====================================================
+-- MAIN HUB - Legend of Speed
+-- =====================================================
+
+getgenv().autoOrbs = false
+getgenv().autoGems = false
+getgenv().autoHoops = false
+getgenv().autoRebirth = false
+getgenv().autoRace = false
+getgenv().walkSpeed = 16
+
+local startTime = os.time()
+
+-- Anti-AFK
+LocalPlayer.Idled:Connect(function()
+	VirtualUser:CaptureController()
+	VirtualUser:ClickButton2(Vector2.new())
+end)
+
+local function createAfkDisplay(character)
+	if not character then return end
+	local head = character:WaitForChild("Head", 5)
+	if not head or head:FindFirstChild("AFK_Tag") then return end
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "AFK_Tag"
+	billboard.Size = UDim2.new(0, 180, 0, 28)
+	billboard.StudsOffset = Vector3.new(0, 3.2, 0)
+	billboard.AlwaysOnTop = true
+	billboard.Parent = head
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.Text = "VEXEL HUB ANTI-AFK [00:00:00]"
+	label.TextColor3 = Color3.fromRGB(0, 200, 255)
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 12
+	label.TextStrokeTransparency = 0.2
+	label.Parent = billboard
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 1.4
+	stroke.Color = Color3.fromRGB(0, 0, 0)
+	stroke.Parent = label
+
+	task.spawn(function()
+		while billboard and billboard.Parent do
+			local e = os.time() - startTime
+			local h = math.floor(e / 3600)
+			local m = math.floor((e % 3600) / 60)
+			local s = e % 60
+			label.Text = string.format("VEXEL HUB ANTI-AFK [%02d:%02d:%02d]", h, m, s)
+			task.wait(1)
+		end
+	end)
+end
+
+if LocalPlayer.Character then createAfkDisplay(LocalPlayer.Character) end
+LocalPlayer.CharacterAdded:Connect(createAfkDisplay)
+
+-- Helpers
+local function fireOrb()
+	pcall(function()
+		local remotes = ReplicatedStorage:FindFirstChild("rEvents") or ReplicatedStorage
+		local orbEvent = remotes:FindFirstChild("orbEvent") or remotes:FindFirstChild("collectOrb")
+		if orbEvent then
+			if orbEvent:IsA("RemoteEvent") then
+				orbEvent:FireServer("collectOrb")
+				orbEvent:FireServer()
+			else
+				orbEvent:InvokeServer("collectOrb")
+			end
+		end
+	end)
+end
+
+local function fireGem()
+	pcall(function()
+		local remotes = ReplicatedStorage:FindFirstChild("rEvents") or ReplicatedStorage
+		local gemEvent = remotes:FindFirstChild("gemEvent") or remotes:FindFirstChild("collectGem")
+		if gemEvent then
+			if gemEvent:IsA("RemoteEvent") then
+				gemEvent:FireServer("collectGem")
+				gemEvent:FireServer()
+			else
+				gemEvent:InvokeServer("collectGem")
+			end
+		end
+	end)
+end
+
+local function fireRebirth()
+	pcall(function()
+		local remotes = ReplicatedStorage:FindFirstChild("rEvents") or ReplicatedStorage
+		local rebirth = remotes:FindFirstChild("rebirthEvent") or remotes:FindFirstChild("rebirthRemote")
+		if rebirth then
+			if rebirth:IsA("RemoteEvent") then
+				rebirth:FireServer("rebirthRequest")
+				rebirth:FireServer()
+			else
+				rebirth:InvokeServer("rebirthRequest")
+			end
+		end
+	end)
+end
+
+local function collectHoops()
+	pcall(function()
+		local hoops = workspace:FindFirstChild("Hoops") or workspace:FindFirstChild("hoops")
+		if not hoops then return end
+		local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+		if not root then return end
+
+		for _, hoop in ipairs(hoops:GetChildren()) do
+			if hoop:IsA("BasePart") or hoop:IsA("Model") then
+				local target = hoop:IsA("Model") and (hoop.PrimaryPart or hoop:FindFirstChildWhichIsA("BasePart")) or hoop
+				if target then
+					root.CFrame = target.CFrame + Vector3.new(0, 3, 0)
+					task.wait(0.08)
+				end
+			end
+		end
+	end)
+end
+
+-- UI
+local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+local Window = WindUI:CreateWindow({
+	Title = " VEXEL HUB",
+	Author = "Legend of Speed",
+	Folder = "VexelHubLOS",
+	Size = UDim2.fromOffset(560, 480),
+	Transparent = true,
+	Theme = "Dark"
+})
+
+local MainTab = Window:Tab({Title = "Main", Icon = "zap"})
+local FarmTab = Window:Tab({Title = "Farm", Icon = "activity"})
+local TeleportTab = Window:Tab({Title = "Teleports", Icon = "map-pin"})
+local MiscTab = Window:Tab({Title = "Misc", Icon = "settings"})
+local CreditsTab = Window:Tab({Title = "Credits", Icon = "info"})
+
+-- MAIN
+MainTab:Section({Title = "Auto Farm"})
+MainTab:Toggle({
+	Title = "Auto Orbs",
+	Desc = "Collect speed orbs automatically",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoOrbs = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoOrbs do
+					fireOrb()
+					task.wait(0.12)
+				end
+			end)
+		end
+	end
+})
+
+MainTab:Toggle({
+	Title = "Auto Gems",
+	Desc = "Collect gems automatically",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoGems = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoGems do
+					fireGem()
+					task.wait(0.15)
+				end
+			end)
+		end
+	end
+})
+
+MainTab:Toggle({
+	Title = "Auto Hoops",
+	Desc = "Teleport through all hoops",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoHoops = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoHoops do
+					collectHoops()
+					task.wait(0.8)
+				end
+			end)
+		end
+	end
+})
+
+MainTab:Toggle({
+	Title = "Auto Rebirth",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoRebirth = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoRebirth do
+					fireRebirth()
+					task.wait(0.6)
+				end
+			end)
+		end
+	end
+})
+
+-- FARM
+FarmTab:Section({Title = "Race"})
+FarmTab:Toggle({
+	Title = "Auto Join Race",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoRace = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoRace do
+					pcall(function()
+						local remotes = ReplicatedStorage:FindFirstChild("rEvents") or ReplicatedStorage
+						local race = remotes:FindFirstChild("raceEvent") or remotes:FindFirstChild("joinRace")
+						if race then
+							if race:IsA("RemoteEvent") then
+								race:FireServer("joinRace")
+								race:FireServer()
+							else
+								race:InvokeServer("joinRace")
+							end
+						end
+					end)
+					task.wait(2)
+				end
+			end)
+		end
+	end
+})
+
+-- TELEPORTS
+TeleportTab:Section({Title = "Worlds"})
+local worlds = {
+	{"Grassland", CFrame.new(0, 5, 0)},
+	{"Desert", CFrame.new(500, 5, 0)},
+	{"Magma", CFrame.new(1000, 5, 0)},
+	{"Crystal", CFrame.new(1500, 5, 0)},
+	{"Cyber", CFrame.new(2000, 5, 0)},
+}
+
+for _, world in ipairs(worlds) do
+	TeleportTab:Button({
+		Title = "Teleport to " .. world[1],
+		Callback = function()
+			local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+			if root then
+				root.CFrame = world[2]
+			end
+		end
+	})
+end
+
+-- MISC
+MiscTab:Section({Title = "Player"})
+MiscTab:Slider({
+	Title = "WalkSpeed",
+	Value = {Min = 16, Max = 500, Default = 16},
+	Callback = function(Value)
+		getgenv().walkSpeed = Value
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.WalkSpeed = Value end
+	end
+})
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+	task.wait(0.5)
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = getgenv().walkSpeed or 16
+	end
+end)
+
+MiscTab:Button({
+	Title = "Rejoin Server",
+	Callback = function()
+		TeleportService:Teleport(game.PlaceId, LocalPlayer)
+	end
+})
+
+-- CREDITS
+CreditsTab:Section({Title = "VEXEL HUB"})
+CreditsTab:Paragraph({Title = "Owner", Desc = "Ahmed"})
+CreditsTab:Paragraph({Title = "Version", Desc = "1.0 | Legend of Speed"})
+CreditsTab:Paragraph({Title = "Key", Desc = "Vexel-X-Ahmed"})
+CreditsTab:Paragraph({Title = "UI Library", Desc = "WindUI by Footagesus"})
+CreditsTab:Button({
+	Title = "Copy Discord Link",
+	Callback = function()
+		pcall(function() setclipboard(GET_KEY_LINK) end)
+		WindUI:Notify({Title = "Copied", Content = "Discord link copied!", Duration = 2})
+	end
+})
+
+WindUI:Notify({
+	Title = "VEXEL HUB",
+	Content = "Legend of Speed loaded!",
+	Duration = 4
+})
+
+print("[VEXEL HUB] Legend of Speed fully loaded!")
