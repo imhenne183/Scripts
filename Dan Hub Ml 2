@@ -1,0 +1,518 @@
+--[[
+	Dan Hub | Muscle Legends 2
+	Key: DANONTOP
+	Discord: https://discord.gg/3fyXHanzPg
+]]
+
+repeat task.wait() until game:IsLoaded()
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local VirtualUser = game:GetService("VirtualUser")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+local TeleportService = game:GetService("TeleportService")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- ===================== KEY SYSTEM =====================
+local CORRECT_KEY = "DANONTOP"
+local GET_KEY_LINK = "https://discord.gg/rU8Vvb52UR"
+
+local env = (typeof(getgenv) == "function" and getgenv()) or _G
+env.KEY_PASSED = false
+
+pcall(function()
+	local old = CoreGui:FindFirstChild("DAN KEY")
+	if old then old:Destroy() end
+	local pg = LocalPlayer:FindFirstChild("PlayerGui")
+	if pg then
+		local old2 = pg:FindFirstChild("DAN KEY")
+		if old2 then old2:Destroy() end
+	end
+end)
+
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "DAN KEY"
+Gui.ResetOnSpawn = false
+Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Gui.IgnoreGuiInset = true
+
+local parentOk = pcall(function() Gui.Parent = CoreGui end)
+if not parentOk or not Gui.Parent then
+	Gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(0, 380, 0, 240)
+Main.Position = UDim2.new(0.5, -190, 0.5, -120)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+Main.Parent = Gui
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
+
+local Glow = Instance.new("UIStroke")
+Glow.Thickness = 2
+Glow.Color = Color3.fromRGB(255, 0, 0)
+Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+Glow.Parent = Main
+
+local hue = 0
+local glowConn = RunService.RenderStepped:Connect(function()
+	if not Glow or not Glow.Parent then return end
+	hue = (hue + 0.002) % 1
+	Glow.Color = Color3.fromHSV(hue, 1, 1)
+end)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.BackgroundTransparency = 1
+Title.Text = "DAN HUB KEY SYSTEM"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Parent = Main
+
+local Box = Instance.new("TextBox")
+Box.Size = UDim2.new(0.85, 0, 0, 42)
+Box.Position = UDim2.new(0.075, 0, 0.35, 0)
+Box.PlaceholderText = "ENTER KEY"
+Box.Text = ""
+Box.Font = Enum.Font.Gotham
+Box.TextSize = 14
+Box.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Box.TextColor3 = Color3.fromRGB(255, 255, 255)
+Box.ClearTextOnFocus = false
+Box.Parent = Main
+Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 10)
+
+local Verify = Instance.new("TextButton")
+Verify.Size = UDim2.new(0.4, 0, 0, 38)
+Verify.Position = UDim2.new(0.075, 0, 0.65, 0)
+Verify.Text = "VERIFY"
+Verify.Font = Enum.Font.GothamBold
+Verify.TextSize = 14
+Verify.TextColor3 = Color3.fromRGB(255, 255, 255)
+Verify.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Verify.AutoButtonColor = false
+Verify.Parent = Main
+Instance.new("UICorner", Verify).CornerRadius = UDim.new(0, 10)
+
+local GetKey = Instance.new("TextButton")
+GetKey.Size = UDim2.new(0.4, 0, 0, 38)
+GetKey.Position = UDim2.new(0.525, 0, 0.65, 0)
+GetKey.Text = "GET KEY"
+GetKey.Font = Enum.Font.GothamBold
+GetKey.TextSize = 14
+GetKey.TextColor3 = Color3.fromRGB(255, 255, 255)
+GetKey.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+GetKey.AutoButtonColor = false
+GetKey.Parent = Main
+Instance.new("UICorner", GetKey).CornerRadius = UDim.new(0, 10)
+
+for _, btn in pairs({Verify, GetKey}) do
+	btn.MouseEnter:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(70, 70, 70)}):Play()
+	end)
+	btn.MouseLeave:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40, 40, 40)}):Play()
+	end)
+end
+
+local function Shake()
+	local base = Main.Position
+	for i = 1, 8 do
+		Main.Position = base + UDim2.new(0, (i % 2 == 0 and -6 or 6), 0, 0)
+		task.wait(0.02)
+	end
+	Main.Position = base
+end
+
+local function closeGui()
+	pcall(function() if glowConn then glowConn:Disconnect() end end)
+	pcall(function() Gui:Destroy() end)
+end
+
+Verify.MouseButton1Click:Connect(function()
+	local typed = string.gsub(Box.Text, "^%s*(.-)%s*$", "%1")
+	if typed == CORRECT_KEY then
+		env.KEY_PASSED = true
+		TweenService:Create(Main, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+		for _, v in pairs(Main:GetDescendants()) do
+			if v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox") then
+				pcall(function()
+					TweenService:Create(v, TweenInfo.new(0.5), {TextTransparency = 1, BackgroundTransparency = 1}):Play()
+				end)
+			elseif v:IsA("UIStroke") then
+				pcall(function()
+					TweenService:Create(v, TweenInfo.new(0.5), {Transparency = 1}):Play()
+				end)
+			end
+		end
+		task.wait(0.6)
+		closeGui()
+	else
+		Box.Text = ""
+		Box.PlaceholderText = "WRONG KEY!"
+		Shake()
+		task.delay(1.2, function()
+			if Box and Box.Parent then Box.PlaceholderText = "ENTER KEY" end
+		end)
+	end
+end)
+
+GetKey.MouseButton1Click:Connect(function()
+	local ok = pcall(function()
+		if setclipboard then setclipboard(GET_KEY_LINK) end
+	end)
+	GetKey.Text = ok and "COPIED!" or "FAILED"
+	task.delay(1.2, function()
+		if GetKey and GetKey.Parent then GetKey.Text = "GET KEY" end
+	end)
+end)
+
+repeat task.wait() until env.KEY_PASSED == true
+
+-- =====================================================
+-- MAIN HUB - Muscle Legends 2
+-- =====================================================
+
+getgenv().autoRep = false
+getgenv().autoRebirth = false
+getgenv().autoHatch = false
+getgenv().autoSell = false
+getgenv().autoEvolve = false
+getgenv().autoQuest = false
+getgenv().autoSpin = false
+getgenv().doubleEquip = false
+getgenv().autoBoss = false
+
+local startTime = os.time()
+
+-- Anti-AFK
+LocalPlayer.Idled:Connect(function()
+	VirtualUser:CaptureController()
+	VirtualUser:ClickButton2(Vector2.new())
+end)
+
+local function createAfkDisplay(character)
+	if not character then return end
+	local head = character:WaitForChild("Head", 5)
+	if not head or head:FindFirstChild("AFK_Tag") then return end
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "AFK_Tag"
+	billboard.Size = UDim2.new(0, 180, 0, 28)
+	billboard.StudsOffset = Vector3.new(0, 3, 0)
+	billboard.AlwaysOnTop = true
+	billboard.Parent = head
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.Text = "DAN HUB ANTI-AFK [00:00:00]"
+	label.TextColor3 = Color3.fromRGB(0, 255, 200)
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 12
+	label.TextStrokeTransparency = 0.2
+	label.Parent = billboard
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 1.4
+	stroke.Color = Color3.fromRGB(0, 0, 0)
+	stroke.Parent = label
+
+	task.spawn(function()
+		while billboard and billboard.Parent do
+			local e = os.time() - startTime
+			local h = math.floor(e / 3600)
+			local m = math.floor((e % 3600) / 60)
+			local s = e % 60
+			label.Text = string.format("DAN HUB ANTI-AFK [%02d:%02d:%02d]", h, m, s)
+			task.wait(1)
+		end
+	end)
+end
+
+if LocalPlayer.Character then createAfkDisplay(LocalPlayer.Character) end
+LocalPlayer.CharacterAdded:Connect(createAfkDisplay)
+
+-- Helpers
+local function getEquippedTool()
+	local char = LocalPlayer.Character
+	if not char then return end
+	local tool = char:FindFirstChildOfClass("Tool")
+	if tool and not string.find(string.lower(tool.Name), "punch") then
+		return tool
+	end
+	local backpack = LocalPlayer:FindFirstChild("Backpack")
+	if backpack then
+		for _, item in ipairs(backpack:GetChildren()) do
+			if item:IsA("Tool") and not string.find(string.lower(item.Name), "punch") then
+				char.Humanoid:EquipTool(item)
+				return item
+			end
+		end
+	end
+	return nil
+end
+
+local function fireRep()
+	pcall(function()
+		local muscleEvent = ReplicatedStorage:FindFirstChild("muscleEvent")
+			or ReplicatedStorage:FindFirstChild("MuscleEvent")
+			or ReplicatedStorage:FindFirstChild("rEvents") and ReplicatedStorage.rEvents:FindFirstChild("muscleEvent")
+		
+		if muscleEvent then
+			muscleEvent:FireServer("rep")
+			muscleEvent:FireServer("train")
+		end
+	end)
+end
+
+local function fireRebirth()
+	pcall(function()
+		local muscleEvent = ReplicatedStorage:FindFirstChild("muscleEvent")
+			or ReplicatedStorage:FindFirstChild("MuscleEvent")
+		local rEvents = ReplicatedStorage:FindFirstChild("rEvents")
+
+		if muscleEvent then
+			muscleEvent:FireServer("rebirthRequest")
+		end
+		if rEvents then
+			local r = rEvents:FindFirstChild("rebirthRemote") or rEvents:FindFirstChild("rebirthEvent")
+			if r then
+				if r:IsA("RemoteEvent") then
+					r:FireServer("rebirthRequest")
+				else
+					r:InvokeServer("rebirthRequest")
+				end
+			end
+		end
+	end)
+end
+
+-- UI
+local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+local Window = WindUI:CreateWindow({
+	Title = " Dan Hub",
+	Author = "Muscle Legends 2",
+	Folder = "DanHubML2",
+	Size = UDim2.fromOffset(560, 480),
+	Transparent = true,
+	Theme = "Red"
+})
+
+local MainTab = Window:Tab({Title = "Main", Icon = "home"})
+local PetTab = Window:Tab({Title = "Pets", Icon = "paw-print"})
+local MiscTab = Window:Tab({Title = "Misc", Icon = "settings"})
+local CreditsTab = Window:Tab({Title = "Credits", Icon = "info"})
+
+-- MAIN
+MainTab:Section({Title = "Auto Farm"})
+MainTab:Toggle({
+	Title = "Auto Fast Reps",
+	Desc = "Spam reps as fast as possible",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoRep = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoRep do
+					pcall(function()
+						local tool = getEquippedTool()
+						for i = 1, 5 do
+							fireRep()
+						end
+						if tool then tool:Activate() end
+					end)
+					task.wait(0.07)
+				end
+			end)
+		end
+	end
+})
+
+MainTab:Toggle({
+	Title = "Fast Auto Rebirth",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoRebirth = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoRebirth do
+					fireRebirth()
+					task.wait(0.35)
+				end
+			end)
+		end
+	end
+})
+
+MainTab:Toggle({
+	Title = "Auto Boss (Basic)",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoBoss = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoBoss do
+					pcall(function()
+						local bossRemote = ReplicatedStorage:FindFirstChild("bossEvent")
+							or ReplicatedStorage:FindFirstChild("rEvents") and ReplicatedStorage.rEvents:FindFirstChild("bossEvent")
+						if bossRemote then
+							bossRemote:FireServer("attackBoss")
+							bossRemote:FireServer("damageBoss")
+						end
+					end)
+					task.wait(0.4)
+				end
+			end)
+		end
+	end
+})
+
+-- PETS
+PetTab:Section({Title = "Pets & Crystals"})
+PetTab:Toggle({
+	Title = "Auto Hatch Crystal",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoHatch = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoHatch do
+					pcall(function()
+						local r = ReplicatedStorage:FindFirstChild("rEvents") and ReplicatedStorage.rEvents:FindFirstChild("openCrystalRemote")
+						if r then
+							r:InvokeServer("openCrystal", "Secret Void Crystal", 1)
+							r:InvokeServer("openCrystal", "Crystal", 1)
+						end
+					end)
+					task.wait(0.2)
+				end
+			end)
+		end
+	end
+})
+
+PetTab:Toggle({
+	Title = "Auto Sell Epic Pets",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoSell = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoSell do
+					pcall(function()
+						local sellRemote = ReplicatedStorage:FindFirstChild("rEvents") and ReplicatedStorage.rEvents:FindFirstChild("sellPetEvent")
+						local petsFolder = LocalPlayer:FindFirstChild("petsFolder")
+						if sellRemote and petsFolder then
+							local epic = petsFolder:FindFirstChild("Epic")
+							if epic then
+								for _, pet in ipairs(epic:GetChildren()) do
+									sellRemote:FireServer("sellPet", pet)
+								end
+							end
+						end
+					end)
+					task.wait(0.6)
+				end
+			end)
+		end
+	end
+})
+
+-- MISC
+MiscTab:Section({Title = "Utilities"})
+MiscTab:Toggle({
+	Title = "Double Equip (Weight + Pushups)",
+	Value = false,
+	Callback = function(Value)
+		getgenv().doubleEquip = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().doubleEquip do
+					pcall(function()
+						local char = LocalPlayer.Character
+						local bp = LocalPlayer:FindFirstChild("Backpack")
+						if not char or not bp then return end
+						local w = bp:FindFirstChild("Weight") or char:FindFirstChild("Weight")
+						local p = bp:FindFirstChild("Pushups") or char:FindFirstChild("Pushups")
+							or bp:FindFirstChild("Push Ups") or char:FindFirstChild("Push Ups")
+						if w and w.Parent == bp then
+							char.Humanoid:EquipTool(w)
+							task.wait(0.15)
+						end
+						if p and p.Parent == bp then
+							char.Humanoid:EquipTool(p)
+						end
+					end)
+					task.wait(0.8)
+				end
+			end)
+		end
+	end
+})
+
+MiscTab:Toggle({
+	Title = "Auto Claim Quests",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoQuest = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoQuest do
+					pcall(function()
+						local r = ReplicatedStorage:FindFirstChild("rEvents")
+						if r then
+							local quest = r:FindFirstChild("questRemote") or r:FindFirstChild("claimQuestRemote")
+							if quest then
+								if quest:IsA("RemoteEvent") then
+									quest:FireServer("claimQuest")
+									quest:FireServer("claimAll")
+								else
+									quest:InvokeServer("claimQuest")
+								end
+							end
+						end
+					end)
+					task.wait(2)
+				end
+			end)
+		end
+	end
+})
+
+MiscTab:Button({
+	Title = "Rejoin Server",
+	Callback = function()
+		TeleportService:Teleport(game.PlaceId, LocalPlayer)
+	end
+})
+
+-- CREDITS
+CreditsTab:Section({Title = "DAN HUB"})
+CreditsTab:Paragraph({Title = "Owner", Desc = "Dan"})
+CreditsTab:Paragraph({Title = "Version", Desc = "1.0 | Muscle Legends 2"})
+CreditsTab:Paragraph({Title = "Key", Desc = "DANONTOP"})
+CreditsTab:Paragraph({Title = "UI Library", Desc = "WindUI by Footagesus"})
+CreditsTab:Button({
+	Title = "Copy Discord Link",
+	Callback = function()
+		pcall(function() setclipboard(GET_KEY_LINK) end)
+		WindUI:Notify({Title = "Copied", Content = "Discord link copied!", Duration = 2})
+	end
+})
+
+WindUI:Notify({
+	Title = "DAN HUB",
+	Content = "Muscle Legends 2 loaded!",
+	Duration = 4
+})
+
+print("[Dan Hub] Muscle Legends 2 fully loaded!")
