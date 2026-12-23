@@ -1,805 +1,643 @@
 --[[
-    Silence - ML Loader
-    by Henrik @xyzhenrik
+	VEXEL HUB | Muscle Legends
+	Key: Vexel-X-Ahmed
+	Discord: https://discord.gg/SpfumBz4Ut
 ]]
 
-local LoaderSystem = {}
-LoaderSystem.__index = LoaderSystem
+repeat task.wait() until game:IsLoaded()
 
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
-local Players = game:GetService("Players")
-local Player = Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+local TeleportService = game:GetService("TeleportService")
+local VirtualUser = game:GetService("VirtualUser")
 
-local function Create(className, properties, parent)
-    local instance = Instance.new(className)
+local LocalPlayer = Players.LocalPlayer
 
-    for property, value in pairs(properties) do
-        instance[property] = value
-    end
+-- ===================== KEY SYSTEM =====================
+local CORRECT_KEY = "Vexel-X-Ahmed"
+local GET_KEY_LINK = "https://discord.gg/SpfumBz4Ut"
 
-    if parent then
-        instance.Parent = parent
-    end
+local env = (typeof(getgenv) == "function" and getgenv()) or _G
+env.KEY_PASSED = false
 
-    return instance
+pcall(function()
+	local old = CoreGui:FindFirstChild("VEXEL KEY")
+	if old then old:Destroy() end
+	local pg = LocalPlayer:FindFirstChild("PlayerGui")
+	if pg then
+		local old2 = pg:FindFirstChild("VEXEL KEY")
+		if old2 then old2:Destroy() end
+	end
+end)
+
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "VEXEL KEY"
+Gui.ResetOnSpawn = false
+Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Gui.IgnoreGuiInset = true
+
+local parentOk = pcall(function() Gui.Parent = CoreGui end)
+if not parentOk or not Gui.Parent then
+	Gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 end
 
-local UI_OPTIONS = {"Elerium", "WindUI"}
-local UI_CONFIG_FOLDER = "Silence"
-local UI_CONFIG_PATH = "Silence/MuscleLegendsUIPref.json"
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(0, 380, 0, 240)
+Main.Position = UDim2.new(0.5, -190, 0.5, -120)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+Main.Parent = Gui
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
 
-local function isValidUI(name)
-    return name == "Elerium" or name == "WindUI"
+local Glow = Instance.new("UIStroke")
+Glow.Thickness = 2
+Glow.Color = Color3.fromRGB(255, 80, 0)
+Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+Glow.Parent = Main
+
+local hue = 0
+local glowConn = RunService.RenderStepped:Connect(function()
+	if not Glow or not Glow.Parent then return end
+	hue = (hue + 0.002) % 1
+	Glow.Color = Color3.fromHSV(hue, 1, 1)
+end)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.BackgroundTransparency = 1
+Title.Text = "VEXEL HUB KEY SYSTEM"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Parent = Main
+
+local Box = Instance.new("TextBox")
+Box.Size = UDim2.new(0.85, 0, 0, 42)
+Box.Position = UDim2.new(0.075, 0, 0.35, 0)
+Box.PlaceholderText = "ENTER KEY"
+Box.Text = ""
+Box.Font = Enum.Font.Gotham
+Box.TextSize = 14
+Box.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Box.TextColor3 = Color3.fromRGB(255, 255, 255)
+Box.ClearTextOnFocus = false
+Box.Parent = Main
+Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 10)
+
+local Verify = Instance.new("TextButton")
+Verify.Size = UDim2.new(0.4, 0, 0, 38)
+Verify.Position = UDim2.new(0.075, 0, 0.65, 0)
+Verify.Text = "VERIFY"
+Verify.Font = Enum.Font.GothamBold
+Verify.TextSize = 14
+Verify.TextColor3 = Color3.fromRGB(255, 255, 255)
+Verify.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Verify.AutoButtonColor = false
+Verify.Parent = Main
+Instance.new("UICorner", Verify).CornerRadius = UDim.new(0, 10)
+
+local GetKey = Instance.new("TextButton")
+GetKey.Size = UDim2.new(0.4, 0, 0, 38)
+GetKey.Position = UDim2.new(0.525, 0, 0.65, 0)
+GetKey.Text = "GET KEY"
+GetKey.Font = Enum.Font.GothamBold
+GetKey.TextSize = 14
+GetKey.TextColor3 = Color3.fromRGB(255, 255, 255)
+GetKey.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+GetKey.AutoButtonColor = false
+GetKey.Parent = Main
+Instance.new("UICorner", GetKey).CornerRadius = UDim.new(0, 10)
+
+for _, btn in pairs({Verify, GetKey}) do
+	btn.MouseEnter:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(70, 70, 70)}):Play()
+	end)
+	btn.MouseLeave:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40, 40, 40)}):Play()
+	end)
 end
 
-local function loadSavedUI()
-    if type(getgenv) == "function" then
-        local ok, env = pcall(getgenv)
-        if ok and type(env) == "table" and isValidUI(env.SilenceUILibrary) then
-            return env.SilenceUILibrary
-        end
-    end
-
-    if isValidUI(_G.SilenceUILibrary) then
-        return _G.SilenceUILibrary
-    end
-
-    if type(readfile) ~= "function" or type(isfile) ~= "function" then
-        return nil
-    end
-
-    local ok, content = pcall(function()
-        if not isfile(UI_CONFIG_PATH) then return nil end
-        return readfile(UI_CONFIG_PATH)
-    end)
-
-    if not ok or type(content) ~= "string" or content == "" then
-        return nil
-    end
-
-    local decodeOk, decoded = pcall(function()
-        return game:GetService("HttpService"):JSONDecode(content)
-    end)
-
-    if decodeOk and type(decoded) == "table" and isValidUI(decoded.library) then
-        return decoded.library
-    end
-
-    -- fallback for plain-text saves
-    return content:match("WindUI") or content:match("Elerium")
+local function Shake()
+	local base = Main.Position
+	for i = 1, 8 do
+		Main.Position = base + UDim2.new(0, (i % 2 == 0 and -6 or 6), 0, 0)
+		task.wait(0.02)
+	end
+	Main.Position = base
 end
 
-local function saveUI(name)
-    if not isValidUI(name) then return end
-
-    _G.SilenceUILibrary = name
-
-    if type(getgenv) == "function" then
-        pcall(function()
-            getgenv().SilenceUILibrary = name
-        end)
-    end
-
-    if type(writefile) ~= "function" then return end
-
-    pcall(function()
-        if type(makefolder) == "function" then
-            pcall(makefolder, UI_CONFIG_FOLDER)
-        end
-        writefile(UI_CONFIG_PATH, game:GetService("HttpService"):JSONEncode({library = name}))
-    end)
+local function closeGui()
+	pcall(function() if glowConn then glowConn:Disconnect() end end)
+	pcall(function() Gui:Destroy() end)
 end
 
-
-
-function LoaderSystem:CreateLoader(Config)
-    local Title = "Nova Hub | ML"
-    local Description = Config.Description or "Choose your script..."
-    local MainScriptURL = Config.MainScriptURL or "https://raw.githubusercontent.com/silencedevs/SilenceScripts/refs/heads/main/Scripts/MuscleLegends/Main.luau"
-    local FastFarmingURL = Config.FastFarmingURL or "https://raw.githubusercontent.com/silencedevs/SilenceScripts/refs/heads/main/Scripts/MuscleLegends/Farming.luau"
-    local WindScriptURL = Config.WindScriptURL or "https://raw.githubusercontent.com/silencedevs/SilenceScripts/refs/heads/main/Scripts/MuscleLegends/WindUIVersion.luau"
-    local PurpleColor = Color3.fromRGB(226, 43, 43)
-    local LightPurple = Color3.fromRGB(201, 0, 0)
-    local DarkPurple = Color3.fromRGB(130, 0, 0)
-    local AccentPurple = Color3.fromRGB(211, 0, 0)
-    local NeonPurple = Color3.fromRGB(134, 0, 0)
-    local DeepPurple = Color3.fromRGB(146, 0, 0)
-
-    local LoaderGui = Create("ScreenGui", {
-        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-        IgnoreGuiInset = true,
-        Name = "LoaderGui"
-    }, RunService:IsStudio() and Player.PlayerGui or 
-       (gethui and gethui() or game:GetService("CoreGui")))
-
-    local BlurBackground = Create("Frame", {
-        BackgroundColor3 = Color3.fromRGB(97, 0, 0),
-        BackgroundTransparency = 0.5,
-        BorderSizePixel = 0,
-        Size = UDim2.new(1, 0, 1, 0),
-        Position = UDim2.new(0, 0, 0, 0),
-        Name = "BlurBackground"
-    }, LoaderGui)
-
-    local BackgroundGradient = Create("UIGradient", {
-        Color = ColorSequence.new{
-            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(120, 0, 0)),
-            ColorSequenceKeypoint.new(0.3, Color3.fromRGB(80, 0, 0)),
-            ColorSequenceKeypoint.new(0.7, Color3.fromRGB(40, 0, 0)),
-            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(0, 0, 0))
-        },
-        Rotation = 45
-    }, BlurBackground)
-
-    local bgGradientTween = TweenService:Create(
-        BackgroundGradient,
-        TweenInfo.new(8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-        {Rotation = 225}
-    )
-    bgGradientTween:Play()
-
-    for i = 1, 25 do
-        local particleSize = math.random(1, 6)
-        local particle = Create("Frame", {
-            BackgroundColor3 = i <= 15 and PurpleColor or (i <= 20 and NeonPurple or LightPurple),
-            BackgroundTransparency = math.random(70, 90) / 100,
-            BorderSizePixel = 0,
-            Size = UDim2.new(0, particleSize, 0, particleSize),
-            Position = UDim2.new(math.random(0, 100) / 100, 0, math.random(0, 100) / 100, 0),
-            Name = "Particle" .. i
-        }, BlurBackground)
-
-        Create("UICorner", {CornerRadius = UDim.new(1, 0)}, particle)
-
-        if i <= 10 then
-            local particleGlow = Create("Frame", {
-                AnchorPoint = Vector2.new(0.5, 0.5),
-                Position = UDim2.new(0.5, 0, 0.5, 0),
-                Size = UDim2.new(1, 4, 1, 4),
-                BackgroundColor3 = particle.BackgroundColor3,
-                BackgroundTransparency = 0.9,
-                BorderSizePixel = 0,
-                ZIndex = particle.ZIndex - 1
-            }, particle)
-            Create("UICorner", {CornerRadius = UDim.new(1, 0)}, particleGlow)
-
-            local glowTween = TweenService:Create(
-                particleGlow,
-                TweenInfo.new(math.random(2, 4), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-                {BackgroundTransparency = 0.95, Size = UDim2.new(1, 8, 1, 8)}
-            )
-            glowTween:Play()
-        end
-
-        local floatSpeed = math.random(8, 30)
-        local floatTween = TweenService:Create(
-            particle,
-            TweenInfo.new(floatSpeed, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-            {
-                Position = UDim2.new(math.random(0, 100) / 100, 0, math.random(0, 100) / 100, 0),
-                BackgroundTransparency = math.random(40, 95) / 100,
-                Rotation = math.random(-180, 180)
-            }
-        )
-        floatTween:Play()
-    end
-
-    local LoaderContainer = Create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-        BackgroundTransparency = 0,
-        BorderSizePixel = 0,
-        Position = UDim2.new(0.5, 0, 0.5, 0),
-        Size = UDim2.new(0, 340, 0, 340),
-        Name = "LoaderContainer"
-    }, BlurBackground)
-
-    Create("UICorner", {CornerRadius = UDim.new(0, 18)}, LoaderContainer)
-
-    local BorderStroke = Create("UIStroke", {
-        Color = PurpleColor,
-        Thickness = 2.5,
-        Transparency = 0.2,
-        ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-    }, LoaderContainer)
-
-    for i = 1, 3 do
-        local glowSize = 8 + (i * 4)
-        local GlowFrame = Create("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.new(0.5, 0, 0.5, 0),
-            Size = UDim2.new(1, glowSize, 1, glowSize),
-            BackgroundColor3 = i == 1 and PurpleColor or (i == 2 and NeonPurple or LightPurple),
-            BackgroundTransparency = 0.8 + (i * 0.05),
-            BorderSizePixel = 0,
-            ZIndex = LoaderContainer.ZIndex - i
-        }, BlurBackground)
-
-        Create("UICorner", {CornerRadius = UDim.new(0, 22 + (i * 2))}, GlowFrame)
-
-        local glowTween = TweenService:Create(
-            GlowFrame,
-            TweenInfo.new(2 + i, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-            {
-                BackgroundTransparency = 0.95,
-                Size = UDim2.new(1, glowSize + 8, 1, glowSize + 8)
-            }
-        )
-        glowTween:Play()
-    end
-
-    local FooterFrame = Create("Frame", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 0, 1, -35),
-    Size = UDim2.new(1, 0, 0, 35),
-    ZIndex = 1000,
-    Name = "FooterFrame"
-}, LoaderContainer)
-
-local FooterLine = Create("Frame", {
-    BackgroundColor3 = PurpleColor,
-    BackgroundTransparency = 0.6,
-    BorderSizePixel = 0,
-    Position = UDim2.new(0, 20, 0, 0),
-    Size = UDim2.new(1, -40, 0, 1),
-    ZIndex = 1001,
-    Name = "FooterLine"
-}, FooterFrame)
-
-local FooterText = Create("TextLabel", {
-    Font = Enum.Font.FredokaOne,
-    Text = "Made with  ❤️  by Henne",
-    TextColor3 = Color3.fromRGB(255, 0, 0),
-    TextSize = 15,
-    TextTransparency = 0,
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 0, 0, 8),
-    Size = UDim2.new(1, 0, 0, 20),
-    TextXAlignment = Enum.TextXAlignment.Center,
-    ZIndex = 1002,
-    Name = "FooterText"
-}, FooterFrame)
-
-local FooterGlow = Create("TextLabel", {
-    Font = Enum.Font.FredokaOne,
-    Text = "Made with  ❤️  by Henne",
-    TextColor3 = Color3.fromRGB(255, 0, 0),
-    TextTransparency = 0.85,
-    TextSize = 15,
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 1, 0, 9),
-    Size = UDim2.new(1, 0, 0, 20),
-    TextXAlignment = Enum.TextXAlignment.Center,
-    ZIndex = 1001,
-    Name = "FooterGlow"
-}, FooterFrame)
-
-    local CloseButton = Create("TextButton", {
-        Font = Enum.Font.GothamBold,
-        Text = "×",
-        TextColor3 = Color3.fromRGB(255, 255, 255),
-        TextSize = 22,
-        BackgroundColor3 = Color3.fromRGB(255, 0, 0),
-        BackgroundTransparency = 0,
-        AutoButtonColor = false,
-        BorderSizePixel = 0,
-        Position = UDim2.new(1, -35, 0, 8),
-        Size = UDim2.new(0, 28, 0, 28),
-        Name = "CloseButton"
-    }, LoaderContainer)
-
-    Create("UICorner", {CornerRadius = UDim.new(0, 8)}, CloseButton)
-
-    local CloseButtonGlow = Create("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(0.5, 0, 0.5, 0),
-        Size = UDim2.new(1, 6, 1, 6),
-        BackgroundColor3 = Color3.fromRGB(255, 0, 0),
-        BackgroundTransparency = 0.9,
-        BorderSizePixel = 0,
-        ZIndex = CloseButton.ZIndex - 1
-    }, CloseButton)
-    Create("UICorner", {CornerRadius = UDim.new(0, 12)}, CloseButtonGlow)
-
-    local TitleLabel = Create("TextLabel", {
-        Font = Enum.Font.GothamBold,
-        Text = "",
-        TextColor3 = Color3.fromRGB(255, 255, 255),
-        TextSize = 32,
-        TextStrokeColor3 = Color3.fromRGB(226, 43, 43),
-        TextStrokeTransparency = 0.3,
-        BackgroundTransparency = 1,
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(0.5, 0, 0, 35),
-        Size = UDim2.new(0, 300, 0, 40),
-        TextXAlignment = Enum.TextXAlignment.Center,
-        Name = "TitleLabel"
-    }, LoaderContainer)
-
-    local TitleGradient = Create("UIGradient", {
-        Color = ColorSequence.new{
-            ColorSequenceKeypoint.new(0.0, Color3.fromRGB(135, 0, 0)),
-            ColorSequenceKeypoint.new(0.3, Color3.fromRGB(175, 0, 0)),
-            ColorSequenceKeypoint.new(0.7, Color3.fromRGB(215, 0, 0)),
-            ColorSequenceKeypoint.new(1.0, Color3.fromRGB(255, 0, 0))
-        },
-        Rotation = 45
-    }, TitleLabel)
-
-    local TitleShadow = Create("TextLabel", {
-        Font = Enum.Font.GothamBold,
-        Text = "",
-        TextColor3 = Color3.fromRGB(0, 0, 0),
-        TextSize = 32,
-        TextTransparency = 0.7,
-        BackgroundTransparency = 1,
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.new(0.5, 2, 0, 37),
-        Size = UDim2.new(0, 300, 0, 40),
-        TextXAlignment = Enum.TextXAlignment.Center,
-        ZIndex = TitleLabel.ZIndex - 1,
-        Name = "TitleShadow"
-    }, LoaderContainer)
-
-    for i = 1, 3 do
-        local TitleGlow = Create("Frame", {
-            BackgroundColor3 = i == 1 and Color3.fromRGB(226, 43, 43) or (i == 2 and NeonPurple or LightPurple),
-            BackgroundTransparency = 0.85 + (i * 0.03),
-            BorderSizePixel = 0,
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.new(0.5, 0, 0, 35),
-            Size = UDim2.new(0, 180 + (i * 20), 0, 35 + (i * 5)),
-            ZIndex = TitleLabel.ZIndex - (i + 1),
-            Name = "TitleGlow" .. i
-        }, LoaderContainer)
-
-        Create("UICorner", {CornerRadius = UDim.new(0, 15 + i)}, TitleGlow)
-
-        local titleGlowTween = TweenService:Create(
-            TitleGlow,
-            TweenInfo.new(1.5 + i, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-            {
-                BackgroundTransparency = 0.7 + (i * 0.05),
-                Size = UDim2.new(0, 200 + (i * 25), 0, 40 + (i * 8))
-            }
-        )
-        titleGlowTween:Play()
-    end
-
-    local gradientTween = TweenService:Create(
-        TitleGradient,
-        TweenInfo.new(6, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, false),
-        {Rotation = 405}
-    )
-    gradientTween:Play()
-
-    local function animateTitle()
-        local cursorChar = "|"
-        local blinkCursor = true
-
-        local function blinkCursorAnimation()
-            while LoaderGui.Parent and blinkCursor do
-                TitleLabel.Text = TitleLabel.Text:gsub("|", "") .. cursorChar
-                TitleShadow.Text = TitleLabel.Text
-                wait(0.5)
-                if blinkCursor then
-                    TitleLabel.Text = TitleLabel.Text:gsub("|", "")
-                    TitleShadow.Text = TitleLabel.Text
-                    wait(0.5)
-                end
-            end
-        end
-
-        while LoaderGui.Parent do
-            blinkCursor = false
-
-            for i = 1, #Title do
-                if not LoaderGui.Parent then break end
-
-                local currentText = string.sub(Title, 1, i)
-                TitleLabel.Text = currentText
-                TitleShadow.Text = currentText
-
-                TitleLabel.TextSize = 38
-                TitleShadow.TextSize = 38
-                TweenService:Create(TitleLabel, TweenInfo.new(0.15, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {TextSize = 32}):Play()
-                TweenService:Create(TitleShadow, TweenInfo.new(0.15, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {TextSize = 32}):Play()
-
-                local flashColors = {
-                    Color3.fromRGB(255, 255, 255),
-                    Color3.fromRGB(255, 200, 200),
-                    Color3.fromRGB(200, 255, 255)
-                }
-                local originalColor = TitleLabel.TextStrokeColor3
-                TitleLabel.TextStrokeColor3 = flashColors[math.random(1, 3)]
-                TweenService:Create(TitleLabel, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {TextStrokeColor3 = originalColor}):Play()
-
-                TweenService:Create(BorderStroke, TweenInfo.new(0.1, Enum.EasingStyle.Quad), {Color = NeonPurple, Transparency = 0.1}):Play()
-                TweenService:Create(BorderStroke, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {Color = PurpleColor, Transparency = 0.2}):Play()
-
-                wait(0.1)
-            end
-
-            blinkCursor = true
-            spawn(blinkCursorAnimation)
-            wait(3)
-            blinkCursor = false
-
-            for i = #Title, 0, -1 do
-                if not LoaderGui.Parent then break end
-
-                local currentText = string.sub(Title, 1, i)
-                TitleLabel.Text = currentText
-                TitleShadow.Text = currentText
-
-                TitleLabel.TextSize = 34
-                TitleShadow.TextSize = 34
-                TweenService:Create(TitleLabel, TweenInfo.new(0.05, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {TextSize = 32}):Play()
-                TweenService:Create(TitleShadow, TweenInfo.new(0.05, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {TextSize = 32}):Play()
-
-                TweenService:Create(TitleLabel, TweenInfo.new(0.04, Enum.EasingStyle.Quad), {TextTransparency = 0.5}):Play()
-                TweenService:Create(TitleLabel, TweenInfo.new(0.04, Enum.EasingStyle.Quad), {TextTransparency = 0}):Play()
-
-                wait(0.05)
-            end
-
-            wait(1)
-        end
-    end
-
-    spawn(animateTitle)
-
-    for i = 1, 20 do
-        local sparkleType = i <= 8 and 1 or (i <= 14 and 2 or 3)
-        local sparkleSize = sparkleType == 1 and 2 or (sparkleType == 2 and 3 or 1)
-        local sparkleColor = sparkleType == 1 and Color3.fromRGB(255, 255, 255) or 
-                            (sparkleType == 2 and NeonPurple or LightPurple)
-
-        local sparkle = Create("Frame", {
-            BackgroundColor3 = sparkleColor,
-            BackgroundTransparency = 0.6,
-            BorderSizePixel = 0,
-            Size = UDim2.new(0, sparkleSize, 0, sparkleSize),
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.new(0.5, math.random(-120, 120), 0, 35 + math.random(-30, 30)),
-            ZIndex = TitleLabel.ZIndex + 1,
-            Name = "Sparkle" .. i
-        }, LoaderContainer)
-
-        if sparkleType == 3 then
-            Create("UICorner", {CornerRadius = UDim.new(0, 1)}, sparkle) 
-        else
-            Create("UICorner", {CornerRadius = UDim.new(1, 0)}, sparkle) 
-        end
-
-        local sparkleSpeed = math.random(10, 40) / 10
-        local sparkleTween = TweenService:Create(
-            sparkle,
-            TweenInfo.new(sparkleSpeed, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-            {
-                BackgroundTransparency = 0.2,
-                Size = UDim2.new(0, sparkleSize + 2, 0, sparkleSize + 2),
-                Position = UDim2.new(0.5, math.random(-140, 140), 0, 35 + math.random(-35, 35)),
-                Rotation = math.random(-360, 360)
-            }
-        )
-        sparkleTween:Play()
-    end
-
-    local DescLabel = Create("TextLabel", {
-        Font = Enum.Font.FredokaOne,
-        Text = Description,
-        TextColor3 = Color3.fromRGB(255, 0, 0),
-        TextSize = 15,
-        TextWrapped = true,
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0, 20, 0, 75),
-        Size = UDim2.new(1, -40, 0, 30),
-        TextXAlignment = Enum.TextXAlignment.Center,
-        Name = "DescLabel"
-    }, LoaderContainer)
-
-    local DescGlow = Create("TextLabel", {
-        Font = Enum.Font.FredokaOne,
-        Text = Description,
-        TextColor3 = Color3.fromRGB(255, 120, 120),
-        TextTransparency = 0.8,
-        TextSize = 15,
-        TextWrapped = true,
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0, 21, 0, 76),
-        Size = UDim2.new(1, -40, 0, 30),
-        TextXAlignment = Enum.TextXAlignment.Center,
-        ZIndex = DescLabel.ZIndex - 1,
-        Name = "DescGlow"
-    }, LoaderContainer)
-
-    local UISelectFrame = Create("Frame", {
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0, 20, 0, 106),
-        Size = UDim2.new(1, -40, 0, 46),
-        Name = "UISelectFrame"
-    }, LoaderContainer)
-
-    Create("TextLabel", {
-        Font = Enum.Font.FredokaOne,
-        Text = "UI LIBRARY",
-        TextColor3 = Color3.fromRGB(255, 120, 120),
-        TextSize = 11,
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0, 2, 0, 0),
-        Size = UDim2.new(1, 0, 0, 14),
-        TextXAlignment = Enum.TextXAlignment.Left,
-        Name = "UISelectLabel"
-    }, UISelectFrame)
-
-    local UIOptionButtons = {}
-    local SelectedUI = loadSavedUI() or "Elerium"
-    local updateButtonLayout
-
-    local function styleUIOption(name)
-        local option = UIOptionButtons[name]
-        if not option then return end
-
-        local active = name == SelectedUI
-
-        TweenService:Create(option.Button, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-            BackgroundColor3 = active and LightPurple or Color3.fromRGB(26, 3, 3),
-            BackgroundTransparency = active and 0 or 0.15,
-            TextColor3 = active and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(160, 70, 70)
-        }):Play()
-
-        TweenService:Create(option.Stroke, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-            Color = active and Color3.fromRGB(255, 80, 80) or Color3.fromRGB(90, 25, 25),
-            Transparency = active and 0 or 0.55,
-            Thickness = active and 1.5 or 1
-        }):Play()
-
-        TweenService:Create(option.Glow, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-            BackgroundTransparency = active and 0.85 or 1
-        }):Play()
-    end
-
-    local function selectUI(name)
-        if SelectedUI == name then return end
-        SelectedUI = name
-        saveUI(name)
-        for _, optionName in ipairs(UI_OPTIONS) do
-            styleUIOption(optionName)
-        end
-        if updateButtonLayout then updateButtonLayout() end
-    end
-
-    for index, name in ipairs(UI_OPTIONS) do
-        local gap = 8
-        local isLeft = index == 1
-
-        local optionButton = Create("TextButton", {
-            Font = Enum.Font.FredokaOne,
-            Text = name,
-            TextSize = 14,
-            TextColor3 = Color3.fromRGB(160, 70, 70),
-            BackgroundColor3 = Color3.fromRGB(26, 3, 3),
-            BackgroundTransparency = 0.15,
-            AutoButtonColor = false,
-            BorderSizePixel = 0,
-            Position = UDim2.new(isLeft and 0 or 0.5, isLeft and 0 or (gap / 2), 0, 16),
-            Size = UDim2.new(0.5, -(gap / 2), 0, 30),
-            Name = name .. "Option"
-        }, UISelectFrame)
-
-        Create("UICorner", {CornerRadius = UDim.new(0, 8)}, optionButton)
-
-        local optionStroke = Create("UIStroke", {
-            Color = Color3.fromRGB(90, 25, 25),
-            Thickness = 1,
-            Transparency = 0.55,
-            ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-        }, optionButton)
-
-        local optionGlow = Create("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.new(0.5, 0, 0.5, 0),
-            Size = UDim2.new(1, 6, 1, 6),
-            BackgroundColor3 = LightPurple,
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            ZIndex = optionButton.ZIndex - 1
-        }, optionButton)
-        Create("UICorner", {CornerRadius = UDim.new(0, 12)}, optionGlow)
-
-        UIOptionButtons[name] = {
-            Button = optionButton,
-            Stroke = optionStroke,
-            Glow = optionGlow
-        }
-
-        optionButton.Activated:Connect(function()
-            selectUI(name)
-        end)
-
-        optionButton.MouseEnter:Connect(function()
-            if SelectedUI == name then return end
-            TweenService:Create(optionButton, TweenInfo.new(0.15, Enum.EasingStyle.Quad), {
-                BackgroundColor3 = Color3.fromRGB(55, 8, 8),
-                TextColor3 = Color3.fromRGB(255, 190, 190)
-            }):Play()
-        end)
-
-        optionButton.MouseLeave:Connect(function()
-            styleUIOption(name)
-        end)
-    end
-
-    for _, optionName in ipairs(UI_OPTIONS) do
-        styleUIOption(optionName)
-    end
-
-    local ButtonsFrame = Create("Frame", {
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0, 20, 0, 164),
-        Size = UDim2.new(1, -40, 0, 120),
-        Name = "ButtonsFrame"
-    }, LoaderContainer)
-
-    local function createEnhancedButton(properties, parent)
-        local button = Create("TextButton", properties, parent)
-        Create("UICorner", {CornerRadius = UDim.new(0, 10)}, button)
-
-        local buttonGlow = Create("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.new(0.5, 0, 0.5, 0),
-            Size = UDim2.new(1, 4, 1, 4),
-            BackgroundColor3 = properties.BackgroundColor3,
-            BackgroundTransparency = 0.9,
-            BorderSizePixel = 0,
-            ZIndex = button.ZIndex - 1
-        }, button)
-        Create("UICorner", {CornerRadius = UDim.new(0, 12)}, buttonGlow)
-
-        return button, buttonGlow
-    end
-
-    local MainScriptButton, MainScriptGlow = createEnhancedButton({
-        Font = Enum.Font.FredokaOne,
-        Text = "Main Script (All Features)",
-        TextColor3 = Color3.fromRGB(255, 255, 255),
-        TextSize = 14,
-        BackgroundColor3 = LightPurple,
-        BackgroundTransparency = 0.05,
-        BorderSizePixel = 0,
-        Size = UDim2.new(1, 0, 0, 50),
-        Name = "MainScriptButton"
-    }, ButtonsFrame)
-
-    local FastFarmingButton, FastFarmingGlow = createEnhancedButton({
-        Font = Enum.Font.FredokaOne,
-        Text = "Fast Farming (Rep Pets only!)",
-        TextColor3 = Color3.fromRGB(255, 255, 255),
-        TextSize = 14,
-        BackgroundColor3 = DarkPurple,
-        BackgroundTransparency = 0.05,
-        BorderSizePixel = 0,
-        Position = UDim2.new(0, 0, 0, 60),
-        Size = UDim2.new(1, 0, 0, 50),
-        Name = "FastFarmingButton"
-    }, ButtonsFrame)
-
-    local WindScriptButton, WindScriptGlow = createEnhancedButton({
-        Font = Enum.Font.FredokaOne,
-        Text = "Full Script (WindUI)",
-        TextColor3 = Color3.fromRGB(255, 255, 255),
-        TextSize = 14,
-        BackgroundColor3 = AccentPurple,
-        BackgroundTransparency = 0.05,
-        BorderSizePixel = 0,
-        Position = UDim2.new(0, 0, 0, 35),
-        Size = UDim2.new(1, 0, 0, 50),
-        Visible = false,
-        Name = "WindScriptButton"
-    }, ButtonsFrame)
-
-    function updateButtonLayout()
-        local useWindUI = SelectedUI == "WindUI"
-        MainScriptButton.Visible = not useWindUI
-        FastFarmingButton.Visible = not useWindUI
-        WindScriptButton.Visible = useWindUI
-    end
-
-    updateButtonLayout()
-
-    local function addEnhancedHoverEffect(button, buttonGlow, hoverColor, originalColor)
-        button.MouseEnter:Connect(function()
-            TweenService:Create(button, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-                BackgroundColor3 = hoverColor,
-                Size = UDim2.new(button.Size.X.Scale, button.Size.X.Offset, button.Size.Y.Scale, button.Size.Y.Offset + 3),
-                TextSize = button.TextSize + 1
-            }):Play()
-            TweenService:Create(buttonGlow, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-                BackgroundTransparency = 0.7,
-                Size = UDim2.new(1, 8, 1, 8)
-            }):Play()
-        end)
-
-        button.MouseLeave:Connect(function()
-            TweenService:Create(button, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-                BackgroundColor3 = originalColor,
-                Size = UDim2.new(button.Size.X.Scale, button.Size.X.Offset, button.Size.Y.Scale, button.Size.Y.Offset - 3),
-                TextSize = button.TextSize - 1
-            }):Play()
-            TweenService:Create(buttonGlow, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
-                BackgroundTransparency = 0.9,
-                Size = UDim2.new(1, 4, 1, 4)
-            }):Play()
-        end)
-    end
-
-    addEnhancedHoverEffect(MainScriptButton, MainScriptGlow, Color3.fromRGB(255, 0, 0), LightPurple)
-    addEnhancedHoverEffect(FastFarmingButton, FastFarmingGlow, Color3.fromRGB(150, 15, 15), DarkPurple)
-    addEnhancedHoverEffect(WindScriptButton, WindScriptGlow, Color3.fromRGB(255, 60, 60), AccentPurple)
-
-    MainScriptButton.Activated:Connect(function()
-        saveUI(SelectedUI)
-        script = Instance.new("LocalScript")
-        script.Name = "SilenceRuntime"
-        LoaderGui:Destroy()
-        loadstring(game:HttpGet(MainScriptURL))()
-    end)
-
-    FastFarmingButton.Activated:Connect(function()
-        saveUI(SelectedUI)
-        script = Instance.new("LocalScript")
-        script.Name = "SilenceRuntime"
-        LoaderGui:Destroy()
-        loadstring(game:HttpGet(FastFarmingURL))()
-    end)
-
-    WindScriptButton.Activated:Connect(function()
-        saveUI(SelectedUI)
-        script = Instance.new("LocalScript")
-        script.Name = "SilenceRuntime"
-        LoaderGui:Destroy()
-        loadstring(game:HttpGet(WindScriptURL))()
-    end)
-
-    CloseButton.Activated:Connect(function()
-        TweenService:Create(LoaderContainer, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
-            Size = UDim2.new(0, 0, 0, 0), 
-            BackgroundTransparency = 1,
-            Rotation = 180
-        }):Play()
-        TweenService:Create(BlurBackground, TweenInfo.new(0.5, Enum.EasingStyle.Quad), {BackgroundTransparency = 1}):Play()
-        wait(0.6)
-        LoaderGui:Destroy()
-    end)
-
-    LoaderContainer.Size = UDim2.new(0, 0, 0, 0)
-    LoaderContainer.BackgroundTransparency = 1
-    LoaderContainer.Rotation = -180
-
-    TweenService:Create(LoaderContainer, TweenInfo.new(1.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-        Size = UDim2.new(0, 340, 0, 340),
-        BackgroundTransparency = 0,
-        Rotation = 0
-    }):Play()
-
-    local elements = {TitleLabel, DescLabel, UISelectFrame, ButtonsFrame}
-    for i, element in pairs(elements) do
-        element.Position = element.Position + UDim2.new(0, 0, 0, 50)
-        element.Rotation = math.random(-45, 45)
-
-        TweenService:Create(element, TweenInfo.new(0.8 + (i * 0.1), Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-            Position = element.Position - UDim2.new(0, 0, 0, 50),
-            Rotation = 0
-        }):Play()
-    end
-
-    return LoaderGui
+Verify.MouseButton1Click:Connect(function()
+	local typed = string.gsub(Box.Text, "^%s*(.-)%s*$", "%1")
+	if typed == CORRECT_KEY then
+		env.KEY_PASSED = true
+		TweenService:Create(Main, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+		for _, v in pairs(Main:GetDescendants()) do
+			if v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox") then
+				pcall(function()
+					TweenService:Create(v, TweenInfo.new(0.5), {TextTransparency = 1, BackgroundTransparency = 1}):Play()
+				end)
+			elseif v:IsA("UIStroke") then
+				pcall(function()
+					TweenService:Create(v, TweenInfo.new(0.5), {Transparency = 1}):Play()
+				end)
+			end
+		end
+		task.wait(0.6)
+		closeGui()
+	else
+		Box.Text = ""
+		Box.PlaceholderText = "WRONG KEY!"
+		Shake()
+		task.delay(1.2, function()
+			if Box and Box.Parent then Box.PlaceholderText = "ENTER KEY" end
+		end)
+	end
+end)
+
+GetKey.MouseButton1Click:Connect(function()
+	local ok = pcall(function()
+		if setclipboard then setclipboard(GET_KEY_LINK) end
+	end)
+	GetKey.Text = ok and "COPIED!" or "FAILED"
+	task.delay(1.2, function()
+		if GetKey and GetKey.Parent then GetKey.Text = "GET KEY" end
+	end)
+end)
+
+repeat task.wait() until env.KEY_PASSED == true
+
+-- =====================================================
+-- MAIN HUB - Muscle Legends
+-- =====================================================
+
+getgenv().autoRep = false
+getgenv().autoRebirth = false
+getgenv().autoHatch = false
+getgenv().autoSell = false
+getgenv().autoEvolve = false
+getgenv().autoEquip = false
+getgenv().doubleEquip = false
+getgenv().autoRock = false
+getgenv().autoQuest = false
+getgenv().walkSpeed = 16
+getgenv().jumpPower = 50
+
+local startTime = os.time()
+
+-- Anti-AFK
+LocalPlayer.Idled:Connect(function()
+	VirtualUser:CaptureController()
+	VirtualUser:ClickButton2(Vector2.new())
+end)
+
+local function createAfkDisplay(character)
+	if not character then return end
+	local head = character:WaitForChild("Head", 5)
+	if not head or head:FindFirstChild("AFK_Tag") then return end
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "AFK_Tag"
+	billboard.Size = UDim2.new(0, 180, 0, 28)
+	billboard.StudsOffset = Vector3.new(0, 3.2, 0)
+	billboard.AlwaysOnTop = true
+	billboard.Parent = head
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.Text = "VEXEL HUB ANTI-AFK [00:00:00]"
+	label.TextColor3 = Color3.fromRGB(255, 140, 0)
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 12
+	label.TextStrokeTransparency = 0.2
+	label.Parent = billboard
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 1.4
+	stroke.Color = Color3.fromRGB(0, 0, 0)
+	stroke.Parent = label
+
+	task.spawn(function()
+		while billboard and billboard.Parent do
+			local e = os.time() - startTime
+			local h = math.floor(e / 3600)
+			local m = math.floor((e % 3600) / 60)
+			local s = e % 60
+			label.Text = string.format("VEXEL HUB ANTI-AFK [%02d:%02d:%02d]", h, m, s)
+			task.wait(1)
+		end
+	end)
 end
 
-LoaderSystem:CreateLoader({
-    Description = "Choose your script to execute"
+if LocalPlayer.Character then createAfkDisplay(LocalPlayer.Character) end
+LocalPlayer.CharacterAdded:Connect(createAfkDisplay)
+
+-- Helpers
+local function getMuscleEvent()
+	return ReplicatedStorage:FindFirstChild("muscleEvent")
+		or ReplicatedStorage:FindFirstChild("MuscleEvent")
+		or (ReplicatedStorage:FindFirstChild("rEvents") and ReplicatedStorage.rEvents:FindFirstChild("muscleEvent"))
+end
+
+local function fireRep()
+	pcall(function()
+		local event = getMuscleEvent()
+		if event then
+			event:FireServer("rep")
+			event:FireServer("train")
+		end
+	end)
+end
+
+local function fireRebirth()
+	pcall(function()
+		local event = getMuscleEvent()
+		if event then
+			event:FireServer("rebirthRequest")
+		end
+		local rEvents = ReplicatedStorage:FindFirstChild("rEvents")
+		if rEvents then
+			local r = rEvents:FindFirstChild("rebirthRemote") or rEvents:FindFirstChild("rebirthEvent")
+			if r then
+				if r:IsA("RemoteEvent") then r:FireServer("rebirthRequest") else r:InvokeServer("rebirthRequest") end
+			end
+		end
+	end)
+end
+
+local function getEquippedTool()
+	local char = LocalPlayer.Character
+	if not char then return end
+	local tool = char:FindFirstChildOfClass("Tool")
+	if tool and not string.find(string.lower(tool.Name), "punch") then
+		return tool
+	end
+	local backpack = LocalPlayer:FindFirstChild("Backpack")
+	if backpack then
+		for _, item in ipairs(backpack:GetChildren()) do
+			if item:IsA("Tool") and not string.find(string.lower(item.Name), "punch") then
+				char.Humanoid:EquipTool(item)
+				return item
+			end
+		end
+	end
+end
+
+local function punchRock()
+	pcall(function()
+		local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+		if not root then return end
+
+		local rocks = workspace:FindFirstChild("Rocks") or workspace:FindFirstChild("rocks")
+		if rocks then
+			for _, rock in ipairs(rocks:GetChildren()) do
+				local part = rock:IsA("Model") and (rock.PrimaryPart or rock:FindFirstChildWhichIsA("BasePart")) or rock
+				if part then
+					root.CFrame = part.CFrame + Vector3.new(0, 3, 0)
+					local tool = getEquippedTool()
+					if tool then tool:Activate() end
+					fireRep()
+					task.wait(0.1)
+				end
+			end
+		end
+	end)
+end
+
+-- UI
+local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+local Window = WindUI:CreateWindow({
+	Title = " VEXEL HUB",
+	Author = "Muscle Legends",
+	Folder = "VexelHubML",
+	Size = UDim2.fromOffset(580, 500),
+	Transparent = true,
+	Theme = "Dark"
 })
 
-return LoaderSystem
+local MainTab = Window:Tab({Title = "Main", Icon = "dumbbell"})
+local PetsTab = Window:Tab({Title = "Pets", Icon = "paw-print"})
+local RocksTab = Window:Tab({Title = "Rocks", Icon = "mountain"})
+local TeleportTab = Window:Tab({Title = "Teleports", Icon = "map-pin"})
+local MiscTab = Window:Tab({Title = "Misc", Icon = "settings"})
+local CreditsTab = Window:Tab({Title = "Credits", Icon = "info"})
+
+-- ==================== MAIN ====================
+MainTab:Section({Title = "Strength Farm"})
+MainTab:Toggle({
+	Title = "Auto Fast Reps",
+	Desc = "Spam reps as fast as possible",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoRep = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoRep do
+					pcall(function()
+						local tool = getEquippedTool()
+						for i = 1, 6 do
+							fireRep()
+						end
+						if tool then tool:Activate() end
+					end)
+					task.wait(0.06)
+				end
+			end)
+		end
+	end
+})
+
+MainTab:Toggle({
+	Title = "Fast Auto Rebirth",
+	Desc = "Rebirths as soon as possible",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoRebirth = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoRebirth do
+					fireRebirth()
+					task.wait(0.4)
+				end
+			end)
+		end
+	end
+})
+
+MainTab:Toggle({
+	Title = "Double Equip (Weight + Pushups)",
+	Value = false,
+	Callback = function(Value)
+		getgenv().doubleEquip = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().doubleEquip do
+					pcall(function()
+						local char = LocalPlayer.Character
+						local bp = LocalPlayer:FindFirstChild("Backpack")
+						if not char or not bp then return end
+						local w = bp:FindFirstChild("Weight") or char:FindFirstChild("Weight")
+						local p = bp:FindFirstChild("Pushups") or char:FindFirstChild("Pushups")
+							or bp:FindFirstChild("Push Ups") or char:FindFirstChild("Push Ups")
+						if w and w.Parent == bp then
+							char.Humanoid:EquipTool(w)
+							task.wait(0.12)
+						end
+						if p and p.Parent == bp then
+							char.Humanoid:EquipTool(p)
+						end
+					end)
+					task.wait(0.7)
+				end
+			end)
+		end
+	end
+})
+
+-- ==================== PETS ====================
+PetsTab:Section({Title = "Pet Management"})
+PetsTab:Toggle({
+	Title = "Auto Hatch Crystal",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoHatch = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoHatch do
+					pcall(function()
+						local r = ReplicatedStorage:FindFirstChild("rEvents")
+						if r then
+							local open = r:FindFirstChild("openCrystalRemote") or r:FindFirstChild("openCrystal")
+							if open then
+								open:InvokeServer("openCrystal", "Basic Crystal", 1)
+								open:InvokeServer("openCrystal", "Crystal", 1)
+								open:InvokeServer("openCrystal", "Secret Void Crystal", 1)
+							end
+						end
+					end)
+					task.wait(0.25)
+				end
+			end)
+		end
+	end
+})
+
+PetsTab:Toggle({
+	Title = "Auto Sell Epic Pets",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoSell = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoSell do
+					pcall(function()
+						local r = ReplicatedStorage:FindFirstChild("rEvents")
+						local petsFolder = LocalPlayer:FindFirstChild("petsFolder")
+						if r and petsFolder then
+							local sell = r:FindFirstChild("sellPetEvent") or r:FindFirstChild("sellPet")
+							local epic = petsFolder:FindFirstChild("Epic")
+							if sell and epic then
+								for _, pet in ipairs(epic:GetChildren()) do
+									sell:FireServer("sellPet", pet)
+								end
+							end
+						end
+					end)
+					task.wait(0.7)
+				end
+			end)
+		end
+	end
+})
+
+PetsTab:Toggle({
+	Title = "Auto Equip Best Pets",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoEquip = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoEquip do
+					pcall(function()
+						local r = ReplicatedStorage:FindFirstChild("rEvents")
+						if r then
+							local equip = r:FindFirstChild("equipPetEvent") or r:FindFirstChild("equipBest")
+							if equip then
+								equip:FireServer("equipBest")
+								equip:FireServer()
+							end
+						end
+					end)
+					task.wait(2)
+				end
+			end)
+		end
+	end
+})
+
+PetsTab:Toggle({
+	Title = "Auto Evolve Pets",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoEvolve = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoEvolve do
+					pcall(function()
+						local r = ReplicatedStorage:FindFirstChild("rEvents")
+						if r then
+							local evo = r:FindFirstChild("evolvePetEvent") or r:FindFirstChild("evolvePet")
+							if evo then
+								evo:FireServer("evolveAll")
+								evo:FireServer()
+							end
+						end
+					end)
+					task.wait(1.5)
+				end
+			end)
+		end
+	end
+})
+
+-- ==================== ROCKS ====================
+RocksTab:Section({Title = "Rock Farming"})
+RocksTab:Toggle({
+	Title = "Auto Punch Rocks",
+	Desc = "Teleports to rocks and punches them",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoRock = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoRock do
+					punchRock()
+					task.wait(0.4)
+				end
+			end)
+		end
+	end
+})
+
+-- ==================== TELEPORTS ====================
+TeleportTab:Section({Title = "Gyms & Islands"})
+local teleports = {
+	{"Main Gym", CFrame.new(0, 5, 0)},
+	{"Beach", CFrame.new(300, 5, 100)},
+	{"Jungle", CFrame.new(-400, 5, 200)},
+	{"Volcano", CFrame.new(600, 5, -300)},
+	{"Space Gym", CFrame.new(0, 500, 0)},
+	{"Brawl Arena", CFrame.new(200, 5, -500)},
+}
+
+for _, tp in ipairs(teleports) do
+	TeleportTab:Button({
+		Title = "Teleport to " .. tp[1],
+		Callback = function()
+			local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+			if root then
+				root.CFrame = tp[2]
+			end
+		end
+	})
+end
+
+-- ==================== MISC ====================
+MiscTab:Section({Title = "Player"})
+MiscTab:Slider({
+	Title = "WalkSpeed",
+	Value = {Min = 16, Max = 200, Default = 16},
+	Callback = function(Value)
+		getgenv().walkSpeed = Value
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.WalkSpeed = Value end
+	end
+})
+
+MiscTab:Slider({
+	Title = "JumpPower",
+	Value = {Min = 50, Max = 200, Default = 50},
+	Callback = function(Value)
+		getgenv().jumpPower = Value
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.JumpPower = Value end
+	end
+})
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+	task.wait(0.5)
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = getgenv().walkSpeed or 16
+		hum.JumpPower = getgenv().jumpPower or 50
+	end
+end)
+
+MiscTab:Toggle({
+	Title = "Auto Claim Quests",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoQuest = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoQuest do
+					pcall(function()
+						local r = ReplicatedStorage:FindFirstChild("rEvents")
+						if r then
+							local quest = r:FindFirstChild("questRemote") or r:FindFirstChild("claimQuest")
+							if quest then
+								if quest:IsA("RemoteEvent") then
+									quest:FireServer("claimQuest")
+									quest:FireServer("claimAll")
+								else
+									quest:InvokeServer("claimQuest")
+								end
+							end
+						end
+					end)
+					task.wait(2)
+				end
+			end)
+		end
+	end
+})
+
+MiscTab:Button({
+	Title = "Rejoin Server",
+	Callback = function()
+		TeleportService:Teleport(game.PlaceId, LocalPlayer)
+	end
+})
+
+-- ==================== CREDITS ====================
+CreditsTab:Section({Title = "VEXEL HUB"})
+CreditsTab:Paragraph({Title = "Owner", Desc = "Ahmed"})
+CreditsTab:Paragraph({Title = "Version", Desc = "1.0 | Muscle Legends"})
+CreditsTab:Paragraph({Title = "Key", Desc = "Vexel-X-Ahmed"})
+CreditsTab:Paragraph({Title = "UI Library", Desc = "WindUI by Footagesus"})
+CreditsTab:Button({
+	Title = "Copy Discord Link",
+	Callback = function()
+		pcall(function() setclipboard(GET_KEY_LINK) end)
+		WindUI:Notify({Title = "Copied", Content = "Discord link copied!", Duration = 2})
+	end
+})
+
+WindUI:Notify({
+	Title = "VEXEL HUB",
+	Content = "Muscle Legends loaded with all features!",
+	Duration = 4
+})
+
+print("[VEXEL HUB] Muscle Legends fully loaded!")
