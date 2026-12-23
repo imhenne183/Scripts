@@ -1,0 +1,626 @@
+--[[
+	Dan Hub | Murder Mystery 2
+	Key System + Full Hub
+	Key: DANONTOP
+]]
+
+repeat task.wait() until game:IsLoaded()
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local VirtualUser = game:GetService("VirtualUser")
+local TeleportService = game:GetService("TeleportService")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- ===================== KEY SYSTEM =====================
+local CORRECT_KEY = "DANONTOP"
+local GET_KEY_LINK = "https://discord.gg/rU8Vvb52UR"
+
+local env = (typeof(getgenv) == "function" and getgenv()) or _G
+env.KEY_PASSED = false
+
+-- Remove old key GUI
+pcall(function()
+	local old = CoreGui:FindFirstChild("DAN KEY")
+	if old then old:Destroy() end
+	local pg = LocalPlayer:FindFirstChild("PlayerGui")
+	if pg then
+		local old2 = pg:FindFirstChild("DAN KEY")
+		if old2 then old2:Destroy() end
+	end
+end)
+
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "DAN KEY"
+Gui.ResetOnSpawn = false
+Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Gui.IgnoreGuiInset = true
+
+local parentOk = pcall(function()
+	Gui.Parent = CoreGui
+end)
+if not parentOk or not Gui.Parent then
+	Gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(0, 380, 0, 240)
+Main.Position = UDim2.new(0.5, -190, 0.5, -120)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+Main.Parent = Gui
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
+
+local Glow = Instance.new("UIStroke")
+Glow.Thickness = 2
+Glow.Color = Color3.fromRGB(255, 0, 0)
+Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+Glow.Parent = Main
+
+local hue = 0
+local glowConn = RunService.RenderStepped:Connect(function()
+	if not Glow or not Glow.Parent then return end
+	hue = (hue + 0.002) % 1
+	Glow.Color = Color3.fromHSV(hue, 1, 1)
+end)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.BackgroundTransparency = 1
+Title.Text = "DAN HUB KEY SYSTEM"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Parent = Main
+
+local Box = Instance.new("TextBox")
+Box.Size = UDim2.new(0.85, 0, 0, 42)
+Box.Position = UDim2.new(0.075, 0, 0.35, 0)
+Box.PlaceholderText = "ENTER KEY"
+Box.Text = ""
+Box.Font = Enum.Font.Gotham
+Box.TextSize = 14
+Box.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Box.TextColor3 = Color3.fromRGB(255, 255, 255)
+Box.ClearTextOnFocus = false
+Box.Parent = Main
+Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 10)
+
+local Verify = Instance.new("TextButton")
+Verify.Size = UDim2.new(0.4, 0, 0, 38)
+Verify.Position = UDim2.new(0.075, 0, 0.65, 0)
+Verify.Text = "VERIFY"
+Verify.Font = Enum.Font.GothamBold
+Verify.TextSize = 14
+Verify.TextColor3 = Color3.fromRGB(255, 255, 255)
+Verify.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Verify.AutoButtonColor = false
+Verify.Parent = Main
+Instance.new("UICorner", Verify).CornerRadius = UDim.new(0, 10)
+
+local GetKey = Instance.new("TextButton")
+GetKey.Size = UDim2.new(0.4, 0, 0, 38)
+GetKey.Position = UDim2.new(0.525, 0, 0.65, 0)
+GetKey.Text = "GET KEY"
+GetKey.Font = Enum.Font.GothamBold
+GetKey.TextSize = 14
+GetKey.TextColor3 = Color3.fromRGB(255, 255, 255)
+GetKey.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+GetKey.AutoButtonColor = false
+GetKey.Parent = Main
+Instance.new("UICorner", GetKey).CornerRadius = UDim.new(0, 10)
+
+for _, btn in pairs({ Verify, GetKey }) do
+	btn.MouseEnter:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {
+			BackgroundColor3 = Color3.fromRGB(70, 70, 70),
+		}):Play()
+	end)
+	btn.MouseLeave:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.2), {
+			BackgroundColor3 = Color3.fromRGB(40, 40, 40),
+		}):Play()
+	end)
+end
+
+local function Shake()
+	local base = Main.Position
+	for i = 1, 8 do
+		Main.Position = base + UDim2.new(0, (i % 2 == 0 and -6 or 6), 0, 0)
+		task.wait(0.02)
+	end
+	Main.Position = base
+end
+
+local function closeGui()
+	pcall(function()
+		if glowConn then glowConn:Disconnect() end
+	end)
+	pcall(function()
+		Gui:Destroy()
+	end)
+end
+
+Verify.MouseButton1Click:Connect(function()
+	local typed = string.gsub(Box.Text, "^%s*(.-)%s*$", "%1")
+
+	if typed == CORRECT_KEY then
+		env.KEY_PASSED = true
+
+		TweenService:Create(Main, TweenInfo.new(0.5), {
+			BackgroundTransparency = 1,
+		}):Play()
+
+		for _, v in pairs(Main:GetDescendants()) do
+			if v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox") then
+				pcall(function()
+					TweenService:Create(v, TweenInfo.new(0.5), {
+						TextTransparency = 1,
+						BackgroundTransparency = 1,
+					}):Play()
+				end)
+			elseif v:IsA("UIStroke") then
+				pcall(function()
+					TweenService:Create(v, TweenInfo.new(0.5), {
+						Transparency = 1,
+					}):Play()
+				end)
+			end
+		end
+
+		task.wait(0.6)
+		closeGui()
+	else
+		Box.Text = ""
+		Box.PlaceholderText = "WRONG KEY!"
+		Shake()
+		task.delay(1.2, function()
+			if Box and Box.Parent then
+				Box.PlaceholderText = "ENTER KEY"
+			end
+		end)
+	end
+end)
+
+GetKey.MouseButton1Click:Connect(function()
+	local ok = pcall(function()
+		if setclipboard then
+			setclipboard(GET_KEY_LINK)
+		end
+	end)
+	GetKey.Text = ok and "COPIED!" or "FAILED"
+	task.delay(1.2, function()
+		if GetKey and GetKey.Parent then
+			GetKey.Text = "GET KEY"
+		end
+	end)
+end)
+
+-- Wait for correct key
+repeat task.wait() until env.KEY_PASSED == true
+
+-- =====================================================
+-- MAIN HUB STARTS HERE (after key is accepted)
+-- =====================================================
+
+getgenv().autoCoins = false
+getgenv().autoGrabGun = false
+getgenv().espEnabled = false
+getgenv().autoShoot = false
+getgenv().killAura = false
+getgenv().walkSpeed = 16
+getgenv().jumpPower = 50
+getgenv().noclip = false
+
+local startTime = os.time()
+local espObjects = {}
+
+-- Anti-AFK
+LocalPlayer.Idled:Connect(function()
+	VirtualUser:CaptureController()
+	VirtualUser:ClickButton2(Vector2.new())
+end)
+
+local function createAfkDisplay(character)
+	if not character then return end
+	local head = character:WaitForChild("Head", 5)
+	if not head or head:FindFirstChild("AFK_Tag") then return end
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "AFK_Tag"
+	billboard.Size = UDim2.new(0, 180, 0, 28)
+	billboard.StudsOffset = Vector3.new(0, 3.2, 0)
+	billboard.AlwaysOnTop = true
+	billboard.Parent = head
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.Text = "DAN HUB ANTI-AFK [00:00:00]"
+	label.TextColor3 = Color3.fromRGB(255, 80, 80)
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 12
+	label.TextStrokeTransparency = 0.2
+	label.Parent = billboard
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 1.4
+	stroke.Color = Color3.fromRGB(0, 0, 0)
+	stroke.Parent = label
+
+	task.spawn(function()
+		while billboard and billboard.Parent do
+			local e = os.time() - startTime
+			local h = math.floor(e / 3600)
+			local m = math.floor((e % 3600) / 60)
+			local s = e % 60
+			label.Text = string.format("DAN HUB ANTI-AFK [%02d:%02d:%02d]", h, m, s)
+			task.wait(1)
+		end
+	end)
+end
+
+if LocalPlayer.Character then createAfkDisplay(LocalPlayer.Character) end
+LocalPlayer.CharacterAdded:Connect(createAfkDisplay)
+
+-- Role detection
+local function getRole(player)
+	local success, role = pcall(function()
+		local char = player.Character
+		if not char then return "Unknown" end
+		if char:FindFirstChild("Knife") or (player.Backpack and player.Backpack:FindFirstChild("Knife")) then
+			return "Murderer"
+		end
+		if char:FindFirstChild("Gun") or (player.Backpack and player.Backpack:FindFirstChild("Gun")) then
+			return "Sheriff"
+		end
+		return "Innocent"
+	end)
+	return success and role or "Unknown"
+end
+
+local function clearESP()
+	for _, v in pairs(espObjects) do
+		if v and v.Parent then v:Destroy() end
+	end
+	table.clear(espObjects)
+end
+
+local function createESP(player)
+	if player == LocalPlayer then return end
+	local char = player.Character
+	if not char then return end
+	local head = char:FindFirstChild("Head")
+	if not head then return end
+
+	local role = getRole(player)
+	local color = Color3.fromRGB(0, 255, 0)
+	if role == "Murderer" then color = Color3.fromRGB(255, 50, 50)
+	elseif role == "Sheriff" then color = Color3.fromRGB(50, 120, 255) end
+
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "DanESP"
+	highlight.Adornee = char
+	highlight.FillColor = color
+	highlight.OutlineColor = color
+	highlight.FillTransparency = 0.6
+	highlight.OutlineTransparency = 0
+	highlight.Parent = char
+	table.insert(espObjects, highlight)
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "DanRoleESP"
+	billboard.Size = UDim2.new(0, 130, 0, 30)
+	billboard.StudsOffset = Vector3.new(0, 2.8, 0)
+	billboard.AlwaysOnTop = true
+	billboard.Parent = head
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.Text = player.Name .. " [" .. role .. "]"
+	label.TextColor3 = color
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 13
+	label.TextStrokeTransparency = 0.3
+	label.Parent = billboard
+
+	table.insert(espObjects, billboard)
+end
+
+-- Load WindUI
+local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+local Window = WindUI:CreateWindow({
+	Title = " Dan Hub | MM2",
+	Author = "Murder Mystery 2",
+	Folder = "DanHubMM2",
+	Size = UDim2.fromOffset(560, 500),
+	Transparent = true,
+	Theme = "Red"
+})
+
+local MainTab   = Window:Tab({Title = "Main", Icon = "home"})
+local FarmTab   = Window:Tab({Title = "Farm", Icon = "coins"})
+local CombatTab = Window:Tab({Title = "Combat", Icon = "sword"})
+local VisualTab = Window:Tab({Title = "Visuals", Icon = "eye"})
+local PlayerTab = Window:Tab({Title = "Player", Icon = "user"})
+local MiscTab   = Window:Tab({Title = "Misc", Icon = "settings"})
+local CreditsTab= Window:Tab({Title = "Credits", Icon = "info"})
+
+-- MAIN
+MainTab:Section({Title = "Status"})
+MainTab:Paragraph({
+	Title = "Dan Hub MM2",
+	Desc = "Key accepted • Anti-AFK running"
+})
+
+MainTab:Button({
+	Title = "Rejoin Server",
+	Callback = function()
+		TeleportService:Teleport(game.PlaceId, LocalPlayer)
+	end
+})
+
+-- FARM
+FarmTab:Section({Title = "Coin Farm"})
+FarmTab:Toggle({
+	Title = "Auto Collect Coins",
+	Desc = "Teleports to nearby coins",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoCoins = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoCoins do
+					pcall(function()
+						local char = LocalPlayer.Character
+						local root = char and char:FindFirstChild("HumanoidRootPart")
+						if not root then return end
+
+						for _, obj in ipairs(workspace:GetDescendants()) do
+							if obj.Name:lower():find("coin") or obj.Name:lower():find("token") then
+								if obj:IsA("BasePart") or (obj:IsA("Model") and obj.PrimaryPart) then
+									local part = obj:IsA("Model") and obj.PrimaryPart or obj
+									if part and (part.Position - root.Position).Magnitude < 200 then
+										root.CFrame = part.CFrame + Vector3.new(0, 2, 0)
+										task.wait(0.15)
+									end
+								end
+							end
+						end
+					end)
+					task.wait(0.4)
+				end
+			end)
+		end
+	end
+})
+
+FarmTab:Toggle({
+	Title = "Auto Grab Gun",
+	Desc = "Picks up dropped Sheriff gun",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoGrabGun = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoGrabGun do
+					pcall(function()
+						local char = LocalPlayer.Character
+						local root = char and char:FindFirstChild("HumanoidRootPart")
+						if not root then return end
+
+						for _, obj in ipairs(workspace:GetDescendants()) do
+							if obj.Name == "GunDrop" or obj.Name == "Gun" then
+								local part = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
+								if part then
+									root.CFrame = part.CFrame
+									task.wait(0.2)
+								end
+							end
+						end
+					end)
+					task.wait(0.6)
+				end
+			end)
+		end
+	end
+})
+
+-- COMBAT
+CombatTab:Section({Title = "Sheriff"})
+CombatTab:Toggle({
+	Title = "Auto Shoot Murderer",
+	Value = false,
+	Callback = function(Value)
+		getgenv().autoShoot = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().autoShoot do
+					pcall(function()
+						local gun = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Gun")
+							or LocalPlayer.Backpack:FindFirstChild("Gun")
+						if gun then
+							for _, plr in ipairs(Players:GetPlayers()) do
+								if plr ~= LocalPlayer and getRole(plr) == "Murderer" then
+									local targetChar = plr.Character
+									if targetChar and targetChar:FindFirstChild("HumanoidRootPart") then
+										local remote = ReplicatedStorage:FindFirstChild("ShootGun") 
+											or ReplicatedStorage:FindFirstChild("GunRemote")
+										if remote then
+											remote:FireServer(targetChar.HumanoidRootPart.Position)
+										end
+									end
+								end
+							end
+						end
+					end)
+					task.wait(0.35)
+				end
+			end)
+		end
+	end
+})
+
+CombatTab:Section({Title = "Murderer"})
+CombatTab:Toggle({
+	Title = "Kill Aura (Knife)",
+	Value = false,
+	Callback = function(Value)
+		getgenv().killAura = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().killAura do
+					pcall(function()
+						local knife = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Knife")
+						if knife then
+							for _, plr in ipairs(Players:GetPlayers()) do
+								if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+									local dist = (plr.Character.HumanoidRootPart.Position - LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
+									if dist < 12 then
+										knife:Activate()
+									end
+								end
+							end
+						end
+					end)
+					task.wait(0.2)
+				end
+			end)
+		end
+	end
+})
+
+-- VISUALS
+VisualTab:Section({Title = "ESP"})
+VisualTab:Toggle({
+	Title = "Role ESP",
+	Desc = "Murderer (Red) / Sheriff (Blue) / Innocent (Green)",
+	Value = false,
+	Callback = function(Value)
+		getgenv().espEnabled = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().espEnabled do
+					clearESP()
+					for _, plr in ipairs(Players:GetPlayers()) do
+						createESP(plr)
+					end
+					task.wait(1.5)
+				end
+				clearESP()
+			end)
+		else
+			clearESP()
+		end
+	end
+})
+
+-- PLAYER
+PlayerTab:Section({Title = "Movement"})
+PlayerTab:Slider({
+	Title = "WalkSpeed",
+	Value = {Min = 16, Max = 100, Default = 16},
+	Callback = function(Value)
+		getgenv().walkSpeed = Value
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.WalkSpeed = Value end
+	end
+})
+
+PlayerTab:Slider({
+	Title = "JumpPower",
+	Value = {Min = 50, Max = 150, Default = 50},
+	Callback = function(Value)
+		getgenv().jumpPower = Value
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.JumpPower = Value end
+	end
+})
+
+PlayerTab:Toggle({
+	Title = "Noclip",
+	Value = false,
+	Callback = function(Value)
+		getgenv().noclip = Value
+		if Value then
+			task.spawn(function()
+				while getgenv().noclip do
+					pcall(function()
+						local char = LocalPlayer.Character
+						if char then
+							for _, part in ipairs(char:GetDescendants()) do
+								if part:IsA("BasePart") then
+									part.CanCollide = false
+								end
+							end
+						end
+					end)
+					task.wait(0.1)
+				end
+			end)
+		end
+	end
+})
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+	task.wait(0.5)
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = getgenv().walkSpeed or 16
+		hum.JumpPower = getgenv().jumpPower or 50
+	end
+end)
+
+-- MISC
+MiscTab:Section({Title = "Utilities"})
+MiscTab:Button({
+	Title = "Teleport to Lobby",
+	Callback = function()
+		pcall(function()
+			local lobby = workspace:FindFirstChild("Lobby")
+			if lobby then
+				LocalPlayer.Character.HumanoidRootPart.CFrame = lobby:GetModelCFrame() + Vector3.new(0, 5, 0)
+			end
+		end)
+	end
+})
+
+MiscTab:Button({
+	Title = "Server Hop",
+	Callback = function()
+		TeleportService:Teleport(game.PlaceId, LocalPlayer)
+	end
+})
+
+-- CREDITS
+CreditsTab:Section({Title = "DAN HUB"})
+CreditsTab:Paragraph({Title = "Owner", Desc = "Dan"})
+CreditsTab:Paragraph({Title = "Version", Desc = "1.0 | MM2 + Key System"})
+CreditsTab:Paragraph({Title = "Key", Desc = "DANONTOP"})
+CreditsTab:Paragraph({Title = "UI Library", Desc = "WindUI by Footagesus"})
+CreditsTab:Button({
+	Title = "Copy Discord Link",
+	Callback = function()
+		pcall(function()
+			setclipboard(GET_KEY_LINK)
+		end)
+		WindUI:Notify({Title = "Copied", Content = "Discord link copied!", Duration = 2})
+	end
+})
+
+WindUI:Notify({
+	Title = "DAN HUB",
+	Content = "Key accepted • MM2 Hub loaded!",
+	Duration = 4
+})
+
+print("[Dan Hub] Key accepted — MM2 Hub fully loaded!")
