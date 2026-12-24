@@ -1,0 +1,595 @@
+--[[
+	ENCHANTED HUB | Legends of Speed
+	UI: WindUI
+	Key: EH#1
+	Discord: https://discord.gg/z2dpeZ7mNv
+]]
+
+repeat task.wait() until game:IsLoaded()
+
+local Players           = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService        = game:GetService("RunService")
+local TweenService      = game:GetService("TweenService")
+local CoreGui           = game:GetService("CoreGui")
+local TeleportService   = game:GetService("TeleportService")
+local VirtualUser       = game:GetService("VirtualUser")
+local UserInputService  = game:GetService("UserInputService")
+
+local LP = Players.LocalPlayer
+local rEvents = ReplicatedStorage:WaitForChild("rEvents", 15)
+
+-- ===================== KEY SYSTEM =====================
+local CORRECT_KEY  = "EH#1"
+local GET_KEY_LINK = "https://discord.gg/z2dpeZ7mNv"
+
+local env = (typeof(getgenv) == "function" and getgenv()) or _G
+env.KEY_PASSED = false
+
+pcall(function()
+	for _, parent in pairs({CoreGui, LP:FindFirstChild("PlayerGui")}) do
+		if parent then
+			local old = parent:FindFirstChild("EH KEY")
+			if old then old:Destroy() end
+		end
+	end
+end)
+
+local KeyGui = Instance.new("ScreenGui")
+KeyGui.Name = "EH KEY"
+KeyGui.ResetOnSpawn = false
+KeyGui.IgnoreGuiInset = true
+pcall(function() KeyGui.Parent = CoreGui end)
+if not KeyGui.Parent then KeyGui.Parent = LP:WaitForChild("PlayerGui") end
+
+local KeyFrame = Instance.new("Frame")
+KeyFrame.Size = UDim2.new(0, 380, 0, 240)
+KeyFrame.Position = UDim2.new(0.5, -190, 0.5, -120)
+KeyFrame.BackgroundColor3 = Color3.fromRGB(12, 10, 20)
+KeyFrame.BorderSizePixel = 0
+KeyFrame.Active = true
+KeyFrame.Draggable = true
+KeyFrame.Parent = KeyGui
+Instance.new("UICorner", KeyFrame).CornerRadius = UDim.new(0, 14)
+
+local KeyStroke = Instance.new("UIStroke")
+KeyStroke.Thickness = 2
+KeyStroke.Color = Color3.fromRGB(160, 80, 255)
+KeyStroke.Parent = KeyFrame
+
+local hue = 0
+RunService.RenderStepped:Connect(function()
+	if KeyStroke and KeyStroke.Parent then
+		hue = (hue + 0.002) % 1
+		KeyStroke.Color = Color3.fromHSV(hue, 0.7, 1)
+	end
+end)
+
+local KeyTitle = Instance.new("TextLabel")
+KeyTitle.Size = UDim2.new(1, 0, 0, 50)
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.Text = "ENCHANTED HUB  |  KEY"
+KeyTitle.Font = Enum.Font.GothamBold
+KeyTitle.TextSize = 18
+KeyTitle.TextColor3 = Color3.fromRGB(220, 180, 255)
+KeyTitle.Parent = KeyFrame
+
+local KeyBox = Instance.new("TextBox")
+KeyBox.Size = UDim2.new(0.85, 0, 0, 42)
+KeyBox.Position = UDim2.new(0.075, 0, 0.35, 0)
+KeyBox.PlaceholderText = "ENTER KEY"
+KeyBox.Text = ""
+KeyBox.Font = Enum.Font.Gotham
+KeyBox.TextSize = 14
+KeyBox.BackgroundColor3 = Color3.fromRGB(25, 20, 40)
+KeyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyBox.ClearTextOnFocus = false
+KeyBox.Parent = KeyFrame
+Instance.new("UICorner", KeyBox).CornerRadius = UDim.new(0, 10)
+
+local VerifyBtn = Instance.new("TextButton")
+VerifyBtn.Size = UDim2.new(0.4, 0, 0, 38)
+VerifyBtn.Position = UDim2.new(0.075, 0, 0.65, 0)
+VerifyBtn.Text = "VERIFY"
+VerifyBtn.Font = Enum.Font.GothamBold
+VerifyBtn.TextSize = 14
+VerifyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+VerifyBtn.BackgroundColor3 = Color3.fromRGB(90, 40, 160)
+VerifyBtn.Parent = KeyFrame
+Instance.new("UICorner", VerifyBtn).CornerRadius = UDim.new(0, 10)
+
+local GetKeyBtn = Instance.new("TextButton")
+GetKeyBtn.Size = UDim2.new(0.4, 0, 0, 38)
+GetKeyBtn.Position = UDim2.new(0.525, 0, 0.65, 0)
+GetKeyBtn.Text = "GET KEY"
+GetKeyBtn.Font = Enum.Font.GothamBold
+GetKeyBtn.TextSize = 14
+GetKeyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+GetKeyBtn.BackgroundColor3 = Color3.fromRGB(40, 30, 60)
+GetKeyBtn.Parent = KeyFrame
+Instance.new("UICorner", GetKeyBtn).CornerRadius = UDim.new(0, 10)
+
+VerifyBtn.MouseButton1Click:Connect(function()
+	local typed = string.gsub(KeyBox.Text, "^%s*(.-)%s*$", "%1")
+	if typed == CORRECT_KEY then
+		env.KEY_PASSED = true
+		KeyGui:Destroy()
+	else
+		KeyBox.Text = ""
+		KeyBox.PlaceholderText = "WRONG KEY!"
+		task.delay(1.2, function()
+			if KeyBox and KeyBox.Parent then KeyBox.PlaceholderText = "ENTER KEY" end
+		end)
+	end
+end)
+
+GetKeyBtn.MouseButton1Click:Connect(function()
+	pcall(function() setclipboard(GET_KEY_LINK) end)
+	GetKeyBtn.Text = "COPIED!"
+	task.delay(1.2, function()
+		if GetKeyBtn and GetKeyBtn.Parent then GetKeyBtn.Text = "GET KEY" end
+	end)
+end)
+
+repeat task.wait() until env.KEY_PASSED == true
+
+-- ===================== STATE =====================
+local S = {
+	orbs = false,
+	gems = false,
+	hoops = false,
+	rebirth = false,
+	race = false,
+	crystal = false,
+	equip = false,
+	evolve = false,
+	sell = false,
+	fly = false,
+	noclip = false,
+	infJump = false,
+	speed = 16,
+	jump = 50,
+}
+
+LP.Idled:Connect(function()
+	VirtualUser:CaptureController()
+	VirtualUser:ClickButton2(Vector2.new())
+end)
+
+-- ===================== FARM =====================
+local orbEvent     = rEvents and rEvents:FindFirstChild("orbEvent")
+local rebirthEvent = rEvents and rEvents:FindFirstChild("rebirthEvent")
+local raceEvent    = rEvents and (rEvents:FindFirstChild("raceEvent") or rEvents:FindFirstChild("raceRemote"))
+
+local ORBS = {
+	{"Red Orb","City"},{"Orange Orb","City"},{"Blue Orb","City"},{"Yellow Orb","City"},
+	{"Red Orb","Snow City"},{"Orange Orb","Snow City"},{"Blue Orb","Snow City"},{"Yellow Orb","Snow City"},
+	{"Red Orb","Magma City"},{"Orange Orb","Magma City"},{"Blue Orb","Magma City"},{"Yellow Orb","Magma City"},
+	{"Ethereal Orb","City"},{"Ethereal Orb","Snow City"},{"Ethereal Orb","Magma City"},
+}
+
+local GEMS = {
+	{"Gem","City"},{"Gem","Snow City"},{"Gem","Magma City"},{"Infernal Gem","Magma City"},
+}
+
+local CRYSTALS = {
+	"Red Crystal","Blue Crystal","Yellow Crystal","Purple Crystal",
+	"Green Crystal","Orange Crystal","Rainbow Crystal","Ethereal Crystal",
+}
+
+local function fireOrb(name, city)
+	if orbEvent then
+		pcall(function() orbEvent:FireServer("collectOrb", name, city) end)
+	end
+end
+
+local function farmOrbs()
+	for _, v in ipairs(ORBS) do fireOrb(v[1], v[2]) end
+end
+
+local function farmGems()
+	for _, v in ipairs(GEMS) do fireOrb(v[1], v[2]) end
+end
+
+local function farmHoops()
+	local root = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+	local folder = workspace:FindFirstChild("Hoops")
+	if not root or not folder then return end
+	for _, hoop in ipairs(folder:GetChildren()) do
+		if not S.hoops then break end
+		pcall(function()
+			firetouchinterest(hoop, root, 0)
+			firetouchinterest(hoop, root, 1)
+		end)
+		task.wait(0.025)
+	end
+end
+
+local function doRebirth()
+	if rebirthEvent then
+		pcall(function() rebirthEvent:FireServer("rebirthRequest") end)
+	end
+end
+
+local function doRace()
+	if raceEvent then
+		pcall(function()
+			raceEvent:FireServer("joinRace")
+			raceEvent:FireServer("startRace")
+		end)
+	end
+end
+
+local function openCrystals()
+	local rem = rEvents and (rEvents:FindFirstChild("openCrystalRemote")
+		or rEvents:FindFirstChild("crystalEvent")
+		or rEvents:FindFirstChild("openCrystal"))
+	if not rem then return end
+	for _, name in ipairs(CRYSTALS) do
+		pcall(function()
+			if rem:IsA("RemoteEvent") then
+				rem:FireServer("openCrystal", name)
+				rem:FireServer(name)
+			else
+				rem:InvokeServer("openCrystal", name)
+			end
+		end)
+	end
+end
+
+local function firePet(action)
+	for _, n in ipairs({"equipPetEvent","equipBest","evolvePetEvent","evolvePet","sellPetEvent","sellPet"}) do
+		local rem = rEvents and rEvents:FindFirstChild(n)
+		if rem then
+			pcall(function()
+				rem:FireServer(action)
+				rem:FireServer()
+			end)
+		end
+	end
+end
+
+-- Fly
+local flyBV, flyBG
+local function startFly()
+	local char = LP.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local hum  = char and char:FindFirstChildOfClass("Humanoid")
+	if not root or not hum then return end
+	hum.PlatformStand = true
+	flyBV = Instance.new("BodyVelocity")
+	flyBV.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+	flyBV.Velocity = Vector3.zero
+	flyBV.Parent = root
+	flyBG = Instance.new("BodyGyro")
+	flyBG.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+	flyBG.P = 9e4
+	flyBG.Parent = root
+	task.spawn(function()
+		while S.fly and flyBV and flyBV.Parent do
+			local cam = workspace.CurrentCamera
+			local dir = Vector3.zero
+			if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir += cam.CFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir -= cam.CFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.A) then dir -= cam.CFrame.RightVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir += cam.CFrame.RightVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.new(0,1,0) end
+			if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then dir -= Vector3.new(0,1,0) end
+			flyBV.Velocity = dir.Magnitude > 0 and dir.Unit * math.max(S.speed, 50) or Vector3.zero
+			flyBG.CFrame = cam.CFrame
+			RunService.RenderStepped:Wait()
+		end
+	end)
+end
+
+local function stopFly()
+	pcall(function() if flyBV then flyBV:Destroy() end end)
+	pcall(function() if flyBG then flyBG:Destroy() end end)
+	local hum = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+	if hum then hum.PlatformStand = false end
+end
+
+RunService.Stepped:Connect(function()
+	if S.noclip and LP.Character then
+		for _, p in ipairs(LP.Character:GetDescendants()) do
+			if p:IsA("BasePart") then p.CanCollide = false end
+		end
+	end
+end)
+
+UserInputService.JumpRequest:Connect(function()
+	if S.infJump then
+		local hum = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+	end
+end)
+
+local function applyStats()
+	local hum = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = S.speed
+		hum.JumpPower = S.jump
+	end
+end
+
+LP.CharacterAdded:Connect(function()
+	task.wait(0.6)
+	applyStats()
+	if S.fly then task.wait(0.2) startFly() end
+end)
+
+-- ===================== WINDUI =====================
+local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+local Window = WindUI:CreateWindow({
+	Title = "Enchanted Hub",
+	Author = "Legends of Speed",
+	Folder = "EnchantedHubLOS",
+	Size = UDim2.fromOffset(560, 480),
+	Transparent = true,
+	Theme = "Dark",
+})
+
+local MainTab   = Window:Tab({Title = "Main", Icon = "zap"})
+local FarmTab   = Window:Tab({Title = "Farm", Icon = "trending-up"})
+local PetsTab   = Window:Tab({Title = "Pets", Icon = "paw-print"})
+local TpTab     = Window:Tab({Title = "Teleports", Icon = "map-pin"})
+local PlayerTab = Window:Tab({Title = "Player", Icon = "user"})
+local MiscTab   = Window:Tab({Title = "Misc", Icon = "settings"})
+local CreditsTab = Window:Tab({Title = "Credits", Icon = "info"})
+
+-- MAIN
+MainTab:Section({Title = "Auto Collect"})
+MainTab:Toggle({
+	Title = "Auto Orbs (All Cities)",
+	Value = false,
+	Callback = function(v)
+		S.orbs = v
+		if v then
+			task.spawn(function()
+				while S.orbs do farmOrbs() task.wait(0.08) end
+			end)
+		end
+	end
+})
+MainTab:Toggle({
+	Title = "Auto Gems",
+	Value = false,
+	Callback = function(v)
+		S.gems = v
+		if v then
+			task.spawn(function()
+				while S.gems do farmGems() task.wait(0.12) end
+			end)
+		end
+	end
+})
+MainTab:Toggle({
+	Title = "Auto Hoops",
+	Value = false,
+	Callback = function(v)
+		S.hoops = v
+		if v then
+			task.spawn(function()
+				while S.hoops do farmHoops() task.wait(0.15) end
+			end)
+		end
+	end
+})
+
+MainTab:Section({Title = "Quick"})
+MainTab:Button({
+	Title = "START FULL FARM",
+	Callback = function()
+		S.orbs = true
+		S.gems = true
+		S.hoops = true
+		task.spawn(function() while S.orbs do farmOrbs() task.wait(0.08) end end)
+		task.spawn(function() while S.gems do farmGems() task.wait(0.12) end end)
+		task.spawn(function() while S.hoops do farmHoops() task.wait(0.15) end end)
+		WindUI:Notify({Title = "Enchanted Hub", Content = "Full farm started!", Duration = 3})
+	end
+})
+MainTab:Button({
+	Title = "STOP FULL FARM",
+	Callback = function()
+		S.orbs = false
+		S.gems = false
+		S.hoops = false
+		WindUI:Notify({Title = "Enchanted Hub", Content = "Farm stopped.", Duration = 2})
+	end
+})
+
+-- FARM
+FarmTab:Section({Title = "Progression"})
+FarmTab:Toggle({
+	Title = "Auto Rebirth",
+	Value = false,
+	Callback = function(v)
+		S.rebirth = v
+		if v then
+			task.spawn(function()
+				while S.rebirth do doRebirth() task.wait(0.7) end
+			end)
+		end
+	end
+})
+FarmTab:Toggle({
+	Title = "Auto Race",
+	Value = false,
+	Callback = function(v)
+		S.race = v
+		if v then
+			task.spawn(function()
+				while S.race do doRace() task.wait(1.2) end
+			end)
+		end
+	end
+})
+FarmTab:Toggle({
+	Title = "Auto Open Crystals",
+	Value = false,
+	Callback = function(v)
+		S.crystal = v
+		if v then
+			task.spawn(function()
+				while S.crystal do openCrystals() task.wait(1) end
+			end)
+		end
+	end
+})
+FarmTab:Button({Title = "Rebirth Now", Callback = doRebirth})
+FarmTab:Button({Title = "Join Race Now", Callback = doRace})
+FarmTab:Button({Title = "Open All Crystals", Callback = openCrystals})
+
+-- PETS
+PetsTab:Section({Title = "Pet Control"})
+PetsTab:Toggle({
+	Title = "Auto Equip Best",
+	Value = false,
+	Callback = function(v)
+		S.equip = v
+		if v then
+			task.spawn(function()
+				while S.equip do firePet("equipBest") task.wait(2) end
+			end)
+		end
+	end
+})
+PetsTab:Toggle({
+	Title = "Auto Evolve",
+	Value = false,
+	Callback = function(v)
+		S.evolve = v
+		if v then
+			task.spawn(function()
+				while S.evolve do firePet("evolveAll") task.wait(2) end
+			end)
+		end
+	end
+})
+PetsTab:Toggle({
+	Title = "Auto Sell",
+	Value = false,
+	Callback = function(v)
+		S.sell = v
+		if v then
+			task.spawn(function()
+				while S.sell do firePet("sellAll") task.wait(2) end
+			end)
+		end
+	end
+})
+
+-- TELEPORTS
+TpTab:Section({Title = "Worlds"})
+local TPS = {
+	{"City", CFrame.new(-900, 10, 200)},
+	{"Snow City", CFrame.new(200, 10, -1200)},
+	{"Magma City", CFrame.new(1200, 10, 300)},
+	{"Race Start", CFrame.new(-50, 10, 50)},
+	{"Spawn", CFrame.new(0, 10, 0)},
+}
+for _, tp in ipairs(TPS) do
+	TpTab:Button({
+		Title = "TP → " .. tp[1],
+		Callback = function()
+			local root = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+			if root then root.CFrame = tp[2] end
+		end
+	})
+end
+
+-- PLAYER
+PlayerTab:Section({Title = "Stats"})
+PlayerTab:Slider({
+	Title = "WalkSpeed",
+	Value = {Min = 16, Max = 2000, Default = 16},
+	Callback = function(val)
+		S.speed = val
+		applyStats()
+	end
+})
+PlayerTab:Slider({
+	Title = "JumpPower",
+	Value = {Min = 50, Max = 500, Default = 50},
+	Callback = function(val)
+		S.jump = val
+		applyStats()
+	end
+})
+PlayerTab:Section({Title = "Movement"})
+PlayerTab:Toggle({
+	Title = "Fly (WASD + Space/Ctrl)",
+	Value = false,
+	Callback = function(v)
+		S.fly = v
+		if v then startFly() else stopFly() end
+	end
+})
+PlayerTab:Toggle({
+	Title = "Noclip",
+	Value = false,
+	Callback = function(v) S.noclip = v end
+})
+PlayerTab:Toggle({
+	Title = "Infinite Jump",
+	Value = false,
+	Callback = function(v) S.infJump = v end
+})
+
+-- MISC
+MiscTab:Section({Title = "Server"})
+MiscTab:Button({
+	Title = "Rejoin",
+	Callback = function()
+		TeleportService:Teleport(game.PlaceId, LP)
+	end
+})
+MiscTab:Button({
+	Title = "Server Hop",
+	Callback = function()
+		TeleportService:Teleport(game.PlaceId, LP)
+	end
+})
+MiscTab:Button({
+	Title = "Copy Discord",
+	Callback = function()
+		pcall(function() setclipboard(GET_KEY_LINK) end)
+		WindUI:Notify({Title = "Copied", Content = "Discord link copied!", Duration = 2})
+	end
+})
+MiscTab:Section({Title = "Emergency"})
+MiscTab:Button({
+	Title = "STOP EVERYTHING",
+	Callback = function()
+		for k, v in pairs(S) do
+			if type(v) == "boolean" then S[k] = false end
+		end
+		stopFly()
+		WindUI:Notify({Title = "Stopped", Content = "All features disabled.", Duration = 2})
+	end
+})
+
+-- CREDITS
+CreditsTab:Section({Title = "Enchanted Hub"})
+CreditsTab:Paragraph({Title = "Owner", Desc = "Ahmed"})
+CreditsTab:Paragraph({Title = "Game", Desc = "Legends of Speed"})
+CreditsTab:Paragraph({Title = "Key", Desc = "EH#1"})
+CreditsTab:Paragraph({Title = "UI", Desc = "WindUI"})
+CreditsTab:Paragraph({Title = "Discord", Desc = "https://discord.gg/z2dpeZ7mNv"})
+CreditsTab:Button({
+	Title = "Copy Discord Link",
+	Callback = function()
+		pcall(function() setclipboard(GET_KEY_LINK) end)
+		WindUI:Notify({Title = "Copied", Content = "Discord link copied!", Duration = 2})
+	end
+})
+
+WindUI:Notify({
+	Title = "Enchanted Hub",
+	Content = "Legends of Speed loaded!",
+	Duration = 4
+})
+
+print("[ENCHANTED HUB] Legends of Speed | WindUI | Key: EH#1")
